@@ -444,6 +444,9 @@ function substitutePromptVariables(
   const { eventData } = context;
 
   const variables: Record<string, string> = {
+    // Longer names first: $REPOSITORY must not match the prefix of $REPOSITORY_OWNER.
+    REPOSITORY_OWNER: context.repository.split("/")[0] ?? "",
+    REPOSITORY_NAME: context.repository.split("/")[1] ?? "",
     REPOSITORY: context.repository,
     PR_NUMBER:
       eventData.isPR && "prNumber" in eventData ? eventData.prNumber : "",
@@ -485,6 +488,7 @@ function substitutePromptVariables(
       "baseBranch" in eventData && eventData.baseBranch
         ? eventData.baseBranch
         : "",
+    CLAUDE_COMMENT_ID: context.claudeCommentId,
     EVENT_TYPE: eventData.eventName,
     IS_PR: eventData.isPR ? "true" : "false",
   };
