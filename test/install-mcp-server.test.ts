@@ -23,7 +23,10 @@ describe("prepareMcpConfig", () => {
     });
 
     const parsed = JSON.parse(result);
-    expect(Object.keys(parsed.mcpServers)).toEqual(["forgejo", "local_git_ops"]);
+    expect(Object.keys(parsed.mcpServers)).toEqual([
+      "forgejo",
+      "local_git_ops",
+    ]);
 
     expect(parsed.mcpServers.forgejo).toEqual({
       command: "bun",

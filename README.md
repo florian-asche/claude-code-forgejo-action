@@ -56,24 +56,24 @@ jobs:
 
 ## Inputs
 
-| Input                 | Description                                                                                                                  | Required | Default                |
-| --------------------- | ---------------------------------------------------------------------------------------------------------------------------- | -------- | ---------------------- |
-| `anthropic_api_key`   | Anthropic API key (required for direct API, not needed for Bedrock/Vertex) | No\*     | -                      |
-| `claude_code_oauth_token` | Claude Code OAuth token (alternative to anthropic_api_key) | No       | -                      |
-| `direct_prompt`       | Direct prompt for Claude to execute automatically without needing a trigger (for automated workflows)                        | No       | -                      |
-| `timeout_minutes`     | Timeout in minutes for execution                                                                                             | No       | `30`                   |
-| `forgejo_token`         | Forgejo token for Claude to operate with. **Only include this if you're connecting a custom GitHub app of your own!**          | No       | -                      |
-| `model`               | Model to use (provider-specific format required for Bedrock/Vertex)                                                          | No       | -                      |
-| `anthropic_model`     | **DEPRECATED**: Use `model` instead. Kept for backward compatibility.                                                        | No       | -                      |
-| `use_bedrock`         | Use Amazon Bedrock with OIDC authentication instead of direct Anthropic API                                                  | No       | `false`                |
-| `use_vertex`          | Use Google Vertex AI with OIDC authentication instead of direct Anthropic API                                                | No       | `false`                |
-| `allowed_tools`       | Additional tools for Claude to use (the base GitHub tools will always be included)                                           | No       | ""                     |
-| `disallowed_tools`    | Tools that Claude should never use                                                                                           | No       | ""                     |
-| `custom_instructions` | Additional custom instructions to include in the prompt for Claude                                                           | No       | ""                     |
-| `assignee_trigger`    | The assignee username that triggers the action (e.g. @claude). Only used for issue and PR assignment                                | No       | -                      |
-| `trigger_phrase`      | The trigger phrase to look for in comments, issue/PR bodies, and issue titles                                                | No       | `@claude`              |
-| `claude_git_name`     | Git user.name for commits made by Claude                                                                                     | No       | `Claude`               |
-| `claude_git_email`    | Git user.email for commits made by Claude                                                                                    | No       | `claude@anthropic.com` |
+| Input                     | Description                                                                                                           | Required | Default                |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------- | -------- | ---------------------- |
+| `anthropic_api_key`       | Anthropic API key (required for direct API, not needed for Bedrock/Vertex)                                            | No\*     | -                      |
+| `claude_code_oauth_token` | Claude Code OAuth token (alternative to anthropic_api_key)                                                            | No       | -                      |
+| `direct_prompt`           | Direct prompt for Claude to execute automatically without needing a trigger (for automated workflows)                 | No       | -                      |
+| `timeout_minutes`         | Timeout in minutes for execution                                                                                      | No       | `30`                   |
+| `forgejo_token`           | Forgejo token for Claude to operate with. **Only include this if you're connecting a custom GitHub app of your own!** | No       | -                      |
+| `model`                   | Model to use (provider-specific format required for Bedrock/Vertex)                                                   | No       | -                      |
+| `anthropic_model`         | **DEPRECATED**: Use `model` instead. Kept for backward compatibility.                                                 | No       | -                      |
+| `use_bedrock`             | Use Amazon Bedrock with OIDC authentication instead of direct Anthropic API                                           | No       | `false`                |
+| `use_vertex`              | Use Google Vertex AI with OIDC authentication instead of direct Anthropic API                                         | No       | `false`                |
+| `allowed_tools`           | Additional tools for Claude to use (the base GitHub tools will always be included)                                    | No       | ""                     |
+| `disallowed_tools`        | Tools that Claude should never use                                                                                    | No       | ""                     |
+| `custom_instructions`     | Additional custom instructions to include in the prompt for Claude                                                    | No       | ""                     |
+| `assignee_trigger`        | The assignee username that triggers the action (e.g. @claude). Only used for issue and PR assignment                  | No       | -                      |
+| `trigger_phrase`          | The trigger phrase to look for in comments, issue/PR bodies, and issue titles                                         | No       | `@claude`              |
+| `claude_git_name`         | Git user.name for commits made by Claude                                                                              | No       | `Claude`               |
+| `claude_git_email`        | Git user.email for commits made by Claude                                                                             | No       | `claude@anthropic.com` |
 
 \*Required when using direct Anthropic API (default and when not using Bedrock or Vertex)
 
@@ -104,6 +104,7 @@ When running Forgejo in containers, the action may generate links using internal
 ```
 
 **How it works:**
+
 - The action first checks for `FORGEJO_SERVER_URL` (user-configurable)
 - Falls back to `GITHUB_SERVER_URL` (automatically set by Forgejo Actions)
 - Uses `https://github.com` as final fallback
@@ -292,6 +293,7 @@ flowchart TD
 ```
 
 ### Steps in detail
+
 1. **Install Bun and dependencies** (`oven-sh/setup-bun`, pinned by SHA). Install scripts are disabled.
 2. **`prepare.ts`**: reads the event payload, decides whether the run is triggered, validates the actor and permissions, creates the tracking comment, sets up git credentials and writes the prompt file. Without a trigger, the remaining steps are skipped.
 3. **Install Claude Code**: official installer with a fixed version, or `path_to_claude_code_executable`.
@@ -300,10 +302,12 @@ flowchart TD
 6. **Update comment**: `update-comment-link.ts` writes the result, branch and job links into the tracking comment, then the execution report goes into the job summary.
 
 ### What the action can reach
+
 - The Forgejo/Forgejo server (`FORGEJO_API_URL`, token in the checkout remote URL) and the model provider.
 - Secrets passed as inputs (Forgejo token, OAuth token/API key) are visible to the Claude process. Prompt injection from PR/issue text is therefore the main risk: keep `allowed_tools` minimal and trigger only for trusted authors.
 
 ### About the Squid proxy (`scripts/setup-network-restrictions.sh`)
+
 The script starts a [Squid](http://www.squid-cache.org/) proxy in a Docker container on `127.0.0.1:3128` that only allows the domains listed in `experimental_allowed_domains`, and sets `http_proxy`/`https_proxy` for later steps. The goal is an egress allow-list: even if Claude is tricked by a prompt injection, it could not send data to arbitrary hosts.
 
 **Status in this fork:** the script and the README section "Network Restrictions" come from the upstream project, but `action.yml` does not define the input `experimental_allowed_domains` and never calls the script. The feature is **not active**. To use it, a step that runs the script before Claude Code would have to be added, with a pinned Squid image (the script uses `ubuntu/squid:latest`), and Docker plus `sudo` on the runner. Alternative on Forgejo: restrict egress at the runner or firewall level.
@@ -615,9 +619,11 @@ You can authenticate with Claude using any of these methods:
 If you have access to [Claude Code](https://claude.ai/code), you can use OAuth authentication instead of an API key:
 
 1. **Generate OAuth Token**: run the following command and follow instructions:
+
    ```
    claude setup-token
    ```
+
    This will generate an OAuth token that you can use for authentication.
 
 2. **Add Token to Repository**: Add the generated token as a repository secret named `CLAUDE_CODE_OAUTH_TOKEN`.

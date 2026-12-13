@@ -17,7 +17,9 @@ console.log(`[FORGEJO-MCP] REPO_OWNER: ${REPO_OWNER}`);
 console.log(`[FORGEJO-MCP] REPO_NAME: ${REPO_NAME}`);
 console.log(`[FORGEJO-MCP] BRANCH_NAME: ${BRANCH_NAME}`);
 console.log(`[FORGEJO-MCP] FORGEJO_API_URL: ${FORGEJO_API_URL}`);
-console.log(`[FORGEJO-MCP] GITHUB_TOKEN: ${GITHUB_TOKEN ? "***" : "undefined"}`);
+console.log(
+  `[FORGEJO-MCP] GITHUB_TOKEN: ${GITHUB_TOKEN ? "***" : "undefined"}`,
+);
 
 if (!REPO_OWNER || !REPO_NAME || !GITHUB_TOKEN) {
   console.error(
@@ -193,7 +195,9 @@ server.tool(
     } catch (error) {
       const errorMessage =
         error instanceof Error ? error.message : String(error);
-      console.error(`[FORGEJO-MCP] Error adding issue comment: ${errorMessage}`);
+      console.error(
+        `[FORGEJO-MCP] Error adding issue comment: ${errorMessage}`,
+      );
       return {
         content: [
           {
@@ -561,7 +565,9 @@ server.tool(
 // Get repository information
 server.tool("get_repository", "Get repository information", {}, async () => {
   try {
-    const repo = await forgejoRequest(`/api/v1/repos/${REPO_OWNER}/${REPO_NAME}`);
+    const repo = await forgejoRequest(
+      `/api/v1/repos/${REPO_OWNER}/${REPO_NAME}`,
+    );
 
     return {
       content: [
@@ -629,7 +635,9 @@ server.tool(
     } catch (error) {
       const errorMessage =
         error instanceof Error ? error.message : String(error);
-      console.error(`[FORGEJO-MCP] Error listing pull requests: ${errorMessage}`);
+      console.error(
+        `[FORGEJO-MCP] Error listing pull requests: ${errorMessage}`,
+      );
       return {
         content: [
           {
@@ -668,7 +676,9 @@ server.tool(
     } catch (error) {
       const errorMessage =
         error instanceof Error ? error.message : String(error);
-      console.error(`[FORGEJO-MCP] Error getting pull request: ${errorMessage}`);
+      console.error(
+        `[FORGEJO-MCP] Error getting pull request: ${errorMessage}`,
+      );
       return {
         content: [
           {
@@ -745,7 +755,9 @@ server.tool(
     } catch (error) {
       const errorMessage =
         error instanceof Error ? error.message : String(error);
-      console.error(`[FORGEJO-MCP] Error creating pull request: ${errorMessage}`);
+      console.error(
+        `[FORGEJO-MCP] Error creating pull request: ${errorMessage}`,
+      );
       return {
         content: [
           {
@@ -834,7 +846,9 @@ server.tool(
     } catch (error) {
       const errorMessage =
         error instanceof Error ? error.message : String(error);
-      console.error(`[FORGEJO-MCP] Error updating pull request: ${errorMessage}`);
+      console.error(
+        `[FORGEJO-MCP] Error updating pull request: ${errorMessage}`,
+      );
       return {
         content: [
           {
@@ -908,7 +922,9 @@ server.tool(
     } catch (error) {
       const errorMessage =
         error instanceof Error ? error.message : String(error);
-      console.error(`[FORGEJO-MCP] Error merging pull request: ${errorMessage}`);
+      console.error(
+        `[FORGEJO-MCP] Error merging pull request: ${errorMessage}`,
+      );
       return {
         content: [
           {
@@ -1055,7 +1071,9 @@ server.tool(
     } catch (error) {
       const errorMessage =
         error instanceof Error ? error.message : String(error);
-      console.error(`[FORGEJO-MCP] Error setting issue branch: ${errorMessage}`);
+      console.error(
+        `[FORGEJO-MCP] Error setting issue branch: ${errorMessage}`,
+      );
       return {
         content: [
           {

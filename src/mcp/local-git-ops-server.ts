@@ -177,7 +177,11 @@ server.tool(
           console.log(
             `[LOCAL-GIT-MCP] Attempting to fetch ${branch_name} from remote`,
           );
-          runGitCommand(["fetch", "origin", `${assertSafeRef(branch_name)}:${branch_name}`]);
+          runGitCommand([
+            "fetch",
+            "origin",
+            `${assertSafeRef(branch_name)}:${branch_name}`,
+          ]);
           branchExists = true;
         } catch (error) {
           console.log(
@@ -306,7 +310,11 @@ server.tool(
   async ({ force = false }) => {
     try {
       // Get current branch name
-      const currentBranch = runGitCommand(["rev-parse", "--abbrev-ref", "HEAD"]);
+      const currentBranch = runGitCommand([
+        "rev-parse",
+        "--abbrev-ref",
+        "HEAD",
+      ]);
 
       // Push the branch
       runGitCommand(

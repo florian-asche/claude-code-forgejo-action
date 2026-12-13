@@ -12,6 +12,8 @@ export function createClient(token: string): GitHubClient {
   );
 
   return {
-    api: apiUrl ? new ForgejoApiClient(token, apiUrl) : createForgejoClient(token),
+    api: apiUrl
+      ? new ForgejoApiClient(token, apiUrl)
+      : createForgejoClient(token),
   };
 }

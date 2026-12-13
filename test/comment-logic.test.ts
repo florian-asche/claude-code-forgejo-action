@@ -140,8 +140,7 @@ describe("updateCommentBody", () => {
     it("removes old branch links from body", () => {
       const input = {
         ...baseInput,
-        currentBody:
-          `Some comment with [View branch](${BRANCH_BASE_URL}/branch-name)` ,
+        currentBody: `Some comment with [View branch](${BRANCH_BASE_URL}/branch-name)`,
         branchName: "new-branch-name",
       };
 
@@ -157,7 +156,8 @@ describe("updateCommentBody", () => {
     it("adds PR link to header when provided", () => {
       const input = {
         ...baseInput,
-        prLink: "\n[Create a PR](https://forgejo.example.com/owner/repo/pr-url)",
+        prLink:
+          "\n[Create a PR](https://forgejo.example.com/owner/repo/pr-url)",
       };
 
       const result = updateCommentBody(input);
@@ -332,7 +332,8 @@ describe("updateCommentBody", () => {
           "Claude Code is working…\n\n### Todo List:\n- [x] Read README.md\n- [x] Add disclaimer",
         actionFailed: false,
         branchName: "claude-branch-123",
-        prLink: "\n[Create a PR](https://forgejo.example.com/owner/repo/pr-url)",
+        prLink:
+          "\n[Create a PR](https://forgejo.example.com/owner/repo/pr-url)",
         executionDetails: {
           cost_usd: 0.01,
           duration_ms: 65000, // 1 minute 5 seconds
