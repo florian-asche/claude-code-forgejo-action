@@ -11,10 +11,10 @@ import {
   isPullRequestReviewCommentEvent,
   type ParsedGitHubContext,
 } from "../../context";
-import type { GiteaApiClient } from "../../api/gitea-client";
+import type { ForgejoApiClient } from "../../api/forgejo-client";
 
 export async function createInitialComment(
-  api: GiteaApiClient,
+  api: ForgejoApiClient,
   context: ParsedGitHubContext,
 ) {
   const { owner, repo } = context.repository;

@@ -10,15 +10,15 @@ import type {
 import type { ModeName } from "../modes/types";
 import { DEFAULT_MODE, isValidMode } from "../modes/registry";
 
-// Gitea review payloads use `review.content` instead of `review.body`, and
+// Forgejo review payloads use `review.content` instead of `review.body`, and
 // `sender` instead of nested user objects. These types extend the GitHub base
 // types to make both fields available without `as any` casts.
-export type GiteaPullRequestReviewEvent = PullRequestReviewEvent & {
+export type ForgejoPullRequestReviewEvent = PullRequestReviewEvent & {
   review?: { content?: string };
   sender?: { login: string };
 };
 
-export type GiteaPullRequestReviewCommentEvent =
+export type ForgejoPullRequestReviewCommentEvent =
   PullRequestReviewCommentEvent & {
     review?: { type: string; content: string };
     sender?: { login: string };
@@ -38,8 +38,8 @@ export type ParsedGitHubContext = {
     | IssuesEvent
     | IssueCommentEvent
     | PullRequestEvent
-    | GiteaPullRequestReviewEvent
-    | GiteaPullRequestReviewCommentEvent;
+    | ForgejoPullRequestReviewEvent
+    | ForgejoPullRequestReviewCommentEvent;
   entityNumber: number;
   isPR: boolean;
   inputs: {
@@ -195,14 +195,14 @@ export function isPullRequestEvent(
 
 export function isPullRequestReviewEvent(
   context: ParsedGitHubContext,
-): context is ParsedGitHubContext & { payload: GiteaPullRequestReviewEvent } {
+): context is ParsedGitHubContext & { payload: ForgejoPullRequestReviewEvent } {
   return context.eventName === "pull_request_review";
 }
 
 export function isPullRequestReviewCommentEvent(
   context: ParsedGitHubContext,
 ): context is ParsedGitHubContext & {
-  payload: GiteaPullRequestReviewCommentEvent;
+  payload: ForgejoPullRequestReviewCommentEvent;
 } {
   return context.eventName === "pull_request_review_comment";
 }

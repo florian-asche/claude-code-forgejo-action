@@ -45,7 +45,7 @@ export async function downloadCommentImages(
   _comments: CommentWithImages[],
 ): Promise<Map<string, string>> {
   // Temporarily simplified - return empty map to avoid Octokit dependencies
-  // TODO: Implement image downloading with direct Gitea API calls if needed
+  // TODO: Implement image downloading with direct Forgejo API calls if needed
   console.log(
     "Image downloading temporarily disabled during Octokit migration",
   );

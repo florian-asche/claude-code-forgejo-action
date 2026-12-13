@@ -1,18 +1,20 @@
-# Claude Code Action for Gitea
+# Claude Code Action for Forgejo
+
+> Forgejo-focused fork of [markwylde/claude-code-gitea-action](https://github.com/markwylde/claude-code-gitea-action), hardened and renamed. See [FORGEJO.md](FORGEJO.md) for the security review. Breaking changes compared with upstream: input `gitea_token` is now `forgejo_token`, environment variables `GITEA_*` are now `FORGEJO_*`, and MCP tool prefix `gitea__` is now `forgejo__`. Reference this action by commit SHA of a release tag.
 
 ![Claude Code Action in action](assets/preview.png)
 
-A Gitea action that provides a general-purpose [Claude Code](https://claude.ai/code) assistant for PRs and issues that can answer questions and implement code changes. It listens for a trigger phrase in comments and activates Claude to act on the request. Supports multiple authentication methods including Anthropic direct API, Amazon Bedrock, and Google Vertex AI.
+A Forgejo action that provides a general-purpose [Claude Code](https://claude.ai/code) assistant for PRs and issues that can answer questions and implement code changes. It listens for a trigger phrase in comments and activates Claude to act on the request. Supports multiple authentication methods including Anthropic direct API, Amazon Bedrock, and Google Vertex AI.
 
-> **Note**: This action is designed specifically for Gitea installations, using local git operations for optimal compatibility with Gitea's API capabilities.
+> **Note**: This action is designed specifically for Forgejo installations, using local git operations for optimal compatibility with Forgejo's API capabilities.
 
 ## Features
 
 - 🤖 **Interactive Code Assistant**: Claude can answer questions about code, architecture, and programming
 - 🔍 **Code Review**: Analyzes PR changes and suggests improvements
 - ✨ **Code Implementation**: Can implement simple fixes, refactoring, and even new features
-- 💬 **PR/Issue Integration**: Works seamlessly with Gitea comments and PR reviews
-- 🛠️ **Flexible Tool Access**: Access to Gitea APIs and file operations (additional tools can be enabled via configuration)
+- 💬 **PR/Issue Integration**: Works seamlessly with Forgejo comments and PR reviews
+- 🛠️ **Flexible Tool Access**: Access to Forgejo APIs and file operations (additional tools can be enabled via configuration)
 - 📋 **Progress Tracking**: Visual progress indicators with checkboxes that dynamically update as Claude completes tasks
 
 ## Setup
@@ -20,12 +22,12 @@ A Gitea action that provides a general-purpose [Claude Code](https://claude.ai/c
 **Requirements**: You must be a repository admin to complete these steps.
 
 1. Add `ANTHROPIC_API_KEY` to your repository secrets
-2. Add `GITEA_TOKEN` to your repository secrets (a personal access token with repository read/write permissions)
-3. Copy the workflow file from [`examples/gitea-claude.yml`](./examples/gitea-claude.yml) into your repository's `.gitea/workflows/`
+2. Add `FORGEJO_TOKEN` to your repository secrets (a personal access token with repository read/write permissions)
+3. Copy the workflow file from [`examples/forgejo-claude.yml`](./examples/forgejo-claude.yml) into your repository's `.forgejo/workflows/`
 
 ## Usage
 
-Add a workflow file to your repository (e.g., `.gitea/workflows/claude.yml`):
+Add a workflow file to your repository (e.g., `.forgejo/workflows/claude.yml`):
 
 ```yaml
 name: Claude Assistant
@@ -44,10 +46,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: markwylde/claude-code-gitea-action@v1.0.5
+      - uses: florian-asche/claude-code-forgejo-action@v1.1.0
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }} # if you want to use direct API
-          gitea_token: ${{ secrets.GITEA_TOKEN }} # could be another users token (specific Claude user?)
+          forgejo_token: ${{ secrets.FORGEJO_TOKEN }} # could be another users token (specific Claude user?)
           claude_git_name: Claude # optional
           claude_git_email: claude@anthropic.com # optional
 ```
@@ -60,7 +62,7 @@ jobs:
 | `claude_code_oauth_token` | Claude Code OAuth token (alternative to anthropic_api_key) | No       | -                      |
 | `direct_prompt`       | Direct prompt for Claude to execute automatically without needing a trigger (for automated workflows)                        | No       | -                      |
 | `timeout_minutes`     | Timeout in minutes for execution                                                                                             | No       | `30`                   |
-| `gitea_token`         | Gitea token for Claude to operate with. **Only include this if you're connecting a custom GitHub app of your own!**          | No       | -                      |
+| `forgejo_token`         | Forgejo token for Claude to operate with. **Only include this if you're connecting a custom GitHub app of your own!**          | No       | -                      |
 | `model`               | Model to use (provider-specific format required for Bedrock/Vertex)                                                          | No       | -                      |
 | `anthropic_model`     | **DEPRECATED**: Use `model` instead. Kept for backward compatibility.                                                        | No       | -                      |
 | `use_bedrock`         | Use Amazon Bedrock with OIDC authentication instead of direct Anthropic API                                                  | No       | `false`                |
@@ -77,45 +79,45 @@ jobs:
 
 > **Note**: This action is currently in beta. Features and APIs may change as we continue to improve the integration.
 
-## Gitea Configuration
+## Forgejo Configuration
 
-This action has been enhanced to work with Gitea installations. The main differences from GitHub are:
+This action has been enhanced to work with Forgejo installations. The main differences from GitHub are:
 
-1. **Local Git Operations**: Instead of using API-based file operations (which have limited support in Gitea), this action uses local git commands to create branches, commit files, and push changes.
+1. **Local Git Operations**: Instead of using API-based file operations (which have limited support in Forgejo), this action uses local git commands to create branches, commit files, and push changes.
 
-2. **API URL Configuration**: You must specify your Gitea server URL using the `gitea_api_url` input.
+2. **API URL Configuration**: You must specify your Forgejo server URL using the `forgejo_api_url` input.
 
-3. **Custom Server URL**: For Gitea instances running in containers, you can override link generation using the `GITEA_SERVER_URL` environment variable.
+3. **Custom Server URL**: For Forgejo instances running in containers, you can override link generation using the `FORGEJO_SERVER_URL` environment variable.
 
 ### Custom Server URL Configuration
 
-When running Gitea in containers, the action may generate links using internal container URLs (e.g., `http://gitea:3000`) instead of your public URL. To fix this, set the `GITEA_SERVER_URL` environment variable:
+When running Forgejo in containers, the action may generate links using internal container URLs (e.g., `http://forgejo:3000`) instead of your public URL. To fix this, set the `FORGEJO_SERVER_URL` environment variable:
 
 ```yaml
-- uses: markwylde/claude-code-gitea-action@v1.0.5
+- uses: florian-asche/claude-code-forgejo-action@v1.1.0
   with:
     anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
-    gitea_token: ${{ secrets.GITEA_TOKEN }}
+    forgejo_token: ${{ secrets.FORGEJO_TOKEN }}
   env:
     # Override the internal container URL with your public URL
-    GITEA_SERVER_URL: https://gitea.example.com
+    FORGEJO_SERVER_URL: https://forgejo.example.com
 ```
 
 **How it works:**
-- The action first checks for `GITEA_SERVER_URL` (user-configurable)
-- Falls back to `GITHUB_SERVER_URL` (automatically set by Gitea Actions)
+- The action first checks for `FORGEJO_SERVER_URL` (user-configurable)
+- Falls back to `GITHUB_SERVER_URL` (automatically set by Forgejo Actions)
 - Uses `https://github.com` as final fallback
 
-This ensures that all links in Claude's comments (job runs, branches, etc.) point to your public Gitea instance instead of internal container addresses.
+This ensures that all links in Claude's comments (job runs, branches, etc.) point to your public Forgejo instance instead of internal container addresses.
 
-See [`examples/gitea-custom-url.yml`](./examples/gitea-custom-url.yml) for a complete example.
+See [`examples/forgejo-custom-url.yml`](./examples/forgejo-custom-url.yml) for a complete example.
 
-### Gitea Setup Notes
+### Forgejo Setup Notes
 
-- Use a Gitea personal access token "GITEA_TOKEN"
+- Use a Forgejo personal access token "FORGEJO_TOKEN"
 - The token needs repository read/write permissions
 - Claude will use local git operations for file changes and branch creation
-- Only PR creation and comment updates use the Gitea API
+- Only PR creation and comment updates use the Forgejo API
 
 ## Examples
 
@@ -165,11 +167,11 @@ Claude can see and analyze images, making it easy to fix visual bugs or UI issue
 
 ### Custom Automations
 
-These examples show how to configure Claude to act automatically based on Gitea events, without requiring manual @mentions.
+These examples show how to configure Claude to act automatically based on Forgejo events, without requiring manual @mentions.
 
-#### Supported Gitea Events
+#### Supported Forgejo Events
 
-This action supports the following Gitea events:
+This action supports the following Forgejo events:
 
 - `pull_request` - When PRs are opened or synchronized
 - `issue_comment` - When comments are created on issues or PRs
@@ -191,7 +193,7 @@ on:
       - "src/api/**/*.ts"
 
 steps:
-  - uses: markwylde/claude-code-gitea-action@v1.0.5
+  - uses: florian-asche/claude-code-forgejo-action@v1.1.0
     with:
       direct_prompt: |
         Update the API documentation in README.md to reflect
@@ -215,7 +217,7 @@ jobs:
       github.event.pull_request.user.login == 'developer1' ||
       github.event.pull_request.user.login == 'external-contributor'
     steps:
-      - uses: markwylde/claude-code-gitea-action@v1
+      - uses: florian-asche/claude-code-forgejo-action@v1.1.0
         with:
           direct_prompt: |
             Please provide a thorough review of this pull request.
@@ -263,7 +265,7 @@ The `override_prompt` feature supports these variables:
 4. **Branch Management**: Creates new PRs for human authors, pushes directly for Claude's own PRs
 5. **Communication**: Posts updates at every step to keep you informed
 
-This action is built specifically for Gitea environments with local git operations support.
+This action is built specifically for Forgejo environments with local git operations support.
 
 ## Architecture and Flow
 
@@ -275,7 +277,7 @@ flowchart TD
     B --> C[prepare.ts]
     C --> C1{Trigger phrase,<br/>assignee, label or<br/>direct_prompt?}
     C1 -- no --> Z[Stop, nothing else runs]
-    C1 -- yes --> C2[Check actor and permissions<br/>via Forgejo/Gitea API]
+    C1 -- yes --> C2[Check actor and permissions<br/>via Forgejo/Forgejo API]
     C2 --> C3[Create tracking comment,<br/>configure git auth, build prompt]
     C3 --> D[Install Claude Code<br/>fixed version, or custom executable]
     D --> E[claude-code-base-action<br/>pinned by SHA]
@@ -294,11 +296,11 @@ flowchart TD
 2. **`prepare.ts`**: reads the event payload, decides whether the run is triggered, validates the actor and permissions, creates the tracking comment, sets up git credentials and writes the prompt file. Without a trigger, the remaining steps are skipped.
 3. **Install Claude Code**: official installer with a fixed version, or `path_to_claude_code_executable`.
 4. **Run Claude Code** through `anthropics/claude-code-base-action` (pinned by SHA). Authentication via `claude_code_oauth_token` (subscription) or `anthropic_api_key`.
-5. **MCP servers** give Claude its tools: local git operations (`src/mcp/local-git-ops-server.ts`), Gitea/Forgejo API access for comments and PRs (`gitea-mcp-server.ts`), and optionally CI run information.
+5. **MCP servers** give Claude its tools: local git operations (`src/mcp/local-git-ops-server.ts`), Forgejo/Forgejo API access for comments and PRs (`forgejo-mcp-server.ts`), and optionally CI run information.
 6. **Update comment**: `update-comment-link.ts` writes the result, branch and job links into the tracking comment, then the execution report goes into the job summary.
 
 ### What the action can reach
-- The Forgejo/Gitea server (`GITEA_API_URL`, token in the checkout remote URL) and the model provider.
+- The Forgejo/Forgejo server (`FORGEJO_API_URL`, token in the checkout remote URL) and the model provider.
 - Secrets passed as inputs (Forgejo token, OAuth token/API key) are visible to the Claude process. Prompt injection from PR/issue text is therefore the main risk: keep `allowed_tools` minimal and trigger only for trusted authors.
 
 ### About the Squid proxy (`scripts/setup-network-restrictions.sh`)
@@ -323,7 +325,7 @@ The script starts a [Squid](http://www.squid-cache.org/) proxy in a Docker conta
 
 ### What Claude Cannot Do
 
-- **Submit PR Reviews**: Claude cannot submit formal Gitea PR reviews
+- **Submit PR Reviews**: Claude cannot submit formal Forgejo PR reviews
 - **Approve PRs**: For security reasons, Claude cannot approve pull requests
 - **Post Multiple Comments**: Claude only acts by updating its initial comment
 - **Execute Commands Outside Its Context**: Claude only has access to the repository and PR/issue context it's triggered in
@@ -441,14 +443,14 @@ By default, Claude only has access to:
 
 - File operations (reading, committing, editing files, read-only git commands)
 - Comment management (creating/updating comments)
-- Basic Gitea operations
+- Basic Forgejo operations
 
 Claude does **not** have access to execute arbitrary Bash commands by default. If you want Claude to run specific commands (e.g., npm install, npm test), you must explicitly allow them using the `allowed_tools` configuration:
 
 **Note**: If your repository has a `.mcp.json` file in the root directory, Claude will automatically detect and use the MCP server tools defined there. However, these tools still need to be explicitly allowed via the `allowed_tools` configuration.
 
 ```yaml
-- uses: markwylde/claude-code-gitea-action@v1
+- uses: florian-asche/claude-code-forgejo-action@v1.1.0
   with:
     allowed_tools: |
       Bash(npm install)
@@ -462,14 +464,14 @@ Claude does **not** have access to execute arbitrary Bash commands by default. I
     # ... other inputs
 ```
 
-**Note**: The base Gitea tools are always included. Use `allowed_tools` to add additional tools (including specific Bash commands), and `disallowed_tools` to prevent specific tools from being used.
+**Note**: The base Forgejo tools are always included. Use `allowed_tools` to add additional tools (including specific Bash commands), and `disallowed_tools` to prevent specific tools from being used.
 
 ### Custom Model
 
 Use a specific Claude model:
 
 ```yaml
-- uses: markwylde/claude-code-gitea-action@v1
+- uses: florian-asche/claude-code-forgejo-action@v1.1.0
   with:
     # model: "claude-3-5-sonnet-20241022"  # Optional: specify a different model
     # ... other inputs
@@ -623,10 +625,10 @@ If you have access to [Claude Code](https://claude.ai/code), you can use OAuth a
 3. **Configure Workflow**: Use the OAuth token in your workflow:
 
 ```yaml
-- uses: markwylde/claude-code-gitea-action@v1.0.5
+- uses: florian-asche/claude-code-forgejo-action@v1.1.0
   with:
     claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-    gitea_token: ${{ secrets.GITEA_TOKEN }}
+    forgejo_token: ${{ secrets.FORGEJO_TOKEN }}
 ```
 
 When `claude_code_oauth_token` is provided, it will be used instead of `anthropic_api_key` for authentication.
@@ -637,13 +639,13 @@ When `claude_code_oauth_token` is provided, it will be used instead of `anthropi
 
 - **Repository Access**: The action can only be triggered by users with write access to the repository
 - **No Bot Triggers**: Bots cannot trigger this action
-- **Token Permissions**: The Gitea token is scoped specifically to the repository it's operating in
+- **Token Permissions**: The Forgejo token is scoped specifically to the repository it's operating in
 - **No Cross-Repository Access**: Each action invocation is limited to the repository where it was triggered
 - **Limited Scope**: The token cannot access other repositories or perform actions beyond the configured permissions
 
-### Gitea Token Permissions
+### Forgejo Token Permissions
 
-The Gitea personal access token requires these permissions:
+The Forgejo personal access token requires these permissions:
 
 - **Pull Requests**: Read and write to create PRs and push changes
 - **Issues**: Read and write to respond to issues
@@ -651,7 +653,7 @@ The Gitea personal access token requires these permissions:
 
 ### Authentication Security
 
-**⚠️ IMPORTANT: Never commit API keys directly to your repository! Always use Gitea Actions secrets.**
+**⚠️ IMPORTANT: Never commit API keys directly to your repository! Always use Forgejo Actions secrets.**
 
 To securely use your Anthropic API key:
 
@@ -678,7 +680,7 @@ anthropic_api_key: "sk-ant-..."
 **Always do this:**
 
 ```yaml
-# ✅ CORRECT - Uses Gitea secrets
+# ✅ CORRECT - Uses Forgejo secrets
 anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
 ```
 

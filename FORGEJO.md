@@ -3,7 +3,7 @@
 Fork of [markwylde/claude-code-gitea-action](https://github.com/markwylde/claude-code-gitea-action) at `a07444b` (2026-06-11). Reviewed on 2026-12-13.
 
 ## Review result
-No backdoor, malicious code or data exfiltration found. Reviewed: `action.yml`, all network calls (only the Forgejo/Gitea API via `GITEA_API_URL`), `child_process`, lockfiles (all packages from registry.npmjs.org, no install scripts), scripts, `.github`, and the latest commits (small, plausible fixes). Not reviewed: the source of the npm dependencies themselves, typosquatting in detail, no runtime/network capture, no type check (no Node/Bun locally).
+No backdoor, malicious code or data exfiltration found. Reviewed: `action.yml`, all network calls (only the Forgejo/Forgejo API via `FORGEJO_API_URL`), `child_process`, lockfiles (all packages from registry.npmjs.org, no install scripts), scripts, `.github`, and the latest commits (small, plausible fixes). Not reviewed: the source of the npm dependencies themselves, typosquatting in detail, no runtime/network capture, no type check (no Node/Bun locally).
 
 ## Findings (fixed in branch `forgejo-hardening`)
 | Finding | Risk | Fix |
@@ -23,7 +23,7 @@ No backdoor, malicious code or data exfiltration found. Reviewed: `action.yml`, 
 ```yaml
 - uses: https://github.com/florian-asche/claude-code-forgejo-action@<commit-sha>
   with:
-    gitea_token: ${{ secrets.FORGEJO_TOKEN }}
+    forgejo_token: ${{ secrets.FORGEJO_TOKEN }}
     claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
     direct_prompt: "/helm-review-renovate-pr ${{ github.event.pull_request.html_url }}"
 ```

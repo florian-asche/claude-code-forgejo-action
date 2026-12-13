@@ -10,7 +10,7 @@ import {
   parseGitHubContext,
   isPullRequestReviewCommentEvent,
 } from "../github/context";
-import { GITEA_SERVER_URL } from "../github/api/config";
+import { FORGEJO_SERVER_URL } from "../github/api/config";
 import { checkAndDeleteEmptyBranch } from "../github/operations/branch-cleanup";
 import {
   branchHasChanges,
@@ -31,7 +31,7 @@ async function run() {
     const { owner, repo } = context.repository;
     const client = createClient(githubToken);
 
-    const serverUrl = GITEA_SERVER_URL;
+    const serverUrl = FORGEJO_SERVER_URL;
     const jobUrl = `${serverUrl}/${owner}/${repo}/actions/runs/${process.env.GITHUB_RUN_ID}`;
 
     let comment;
@@ -41,7 +41,7 @@ async function run() {
       // GitHub has separate ID namespaces for review comments and issue comments
       // We need to use the correct API based on the event type
       if (isPullRequestReviewCommentEvent(context)) {
-        // Try the PR review comment endpoint first; Gitea may have created an
+        // Try the PR review comment endpoint first; Forgejo may have created an
         // issue comment instead (no comment.id in payload), so fall through on 404.
         try {
           console.log(`Fetching PR review comment ${commentId}`);
@@ -118,18 +118,18 @@ async function run() {
       const containsPRUrl = currentBody.match(prUrlPattern);
 
       if (!containsPRUrl) {
-        // Check if we're using Gitea or GitHub
-        const giteaApiUrl = process.env.GITEA_API_URL?.trim();
-        const isGitea =
-          giteaApiUrl &&
-          giteaApiUrl !== "" &&
-          !giteaApiUrl.includes("api.github.com") &&
-          !giteaApiUrl.includes("github.com");
+        // Check if we're using Forgejo or GitHub
+        const forgejoApiUrl = process.env.FORGEJO_API_URL?.trim();
+        const isForgejo =
+          forgejoApiUrl &&
+          forgejoApiUrl !== "" &&
+          !forgejoApiUrl.includes("api.github.com") &&
+          !forgejoApiUrl.includes("github.com");
 
-        if (isGitea) {
-          // Use local git commands for Gitea
+        if (isForgejo) {
+          // Use local git commands for Forgejo
           console.log(
-            "Using local git commands for PR link check (Gitea mode)",
+            "Using local git commands for PR link check (Forgejo mode)",
           );
 
           try {

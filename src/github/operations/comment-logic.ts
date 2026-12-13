@@ -165,7 +165,7 @@ export function updateCommentBody(input: CommentUpdateInput): string {
         const [owner, repo] = segments;
         if (owner && repo) {
           const serverUrl =
-            process.env.GITEA_SERVER_URL ||
+            process.env.FORGEJO_SERVER_URL ||
             process.env.GITHUB_SERVER_URL ||
             "https://github.com";
           branchUrl = `${serverUrl}/${owner}/${repo}/src/branch/${finalBranchName}`;

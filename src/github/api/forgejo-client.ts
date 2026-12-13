@@ -1,13 +1,13 @@
 import fetch from "node-fetch";
-import { GITEA_API_URL } from "./config";
+import { FORGEJO_API_URL } from "./config";
 
-export interface GiteaApiResponse<T = any> {
+export interface ForgejoApiResponse<T = any> {
   status: number;
   data: T;
   headers: Record<string, string>;
 }
 
-export interface GiteaApiError extends Error {
+export interface ForgejoApiError extends Error {
   status: number;
   response?: {
     data: any;
@@ -16,11 +16,11 @@ export interface GiteaApiError extends Error {
   };
 }
 
-export class GiteaApiClient {
+export class ForgejoApiClient {
   private baseUrl: string;
   private token: string;
 
-  constructor(token: string, baseUrl: string = GITEA_API_URL) {
+  constructor(token: string, baseUrl: string = FORGEJO_API_URL) {
     this.token = token;
     this.baseUrl = baseUrl.replace(/\/+$/, ""); // Remove trailing slashes
   }
@@ -33,7 +33,7 @@ export class GiteaApiClient {
     method: string,
     endpoint: string,
     body?: any,
-  ): Promise<GiteaApiResponse<T>> {
+  ): Promise<ForgejoApiResponse<T>> {
     const url = `${this.baseUrl}${endpoint}`;
     console.log(`Making ${method} request to: ${url}`);
 
@@ -77,7 +77,7 @@ export class GiteaApiClient {
 
         const error = new Error(
           `HTTP ${response.status}: ${errorMessage}`,
-        ) as GiteaApiError;
+        ) as ForgejoApiError;
         error.status = response.status;
         error.response = {
           data: responseData,
@@ -308,11 +308,11 @@ export class GiteaApiClient {
     method: string,
     endpoint: string,
     body?: any,
-  ): Promise<GiteaApiResponse<T>> {
+  ): Promise<ForgejoApiResponse<T>> {
     return this.request<T>(method, endpoint, body);
   }
 }
 
-export function createGiteaClient(token: string): GiteaApiClient {
-  return new GiteaApiClient(token);
+export function createForgejoClient(token: string): ForgejoApiClient {
+  return new ForgejoApiClient(token);
 }

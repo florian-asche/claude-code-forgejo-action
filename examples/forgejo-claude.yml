@@ -1,13 +1,13 @@
-name: Claude Assistant for Gitea
+name: Claude Assistant for Forgejo
 
 on:
-  # Trigger on issue comments (works on both issues and pull requests in Gitea)
+  # Trigger on issue comments (works on both issues and pull requests in Forgejo)
   issue_comment:
     types: [created]
   # Trigger on issues being opened or assigned
   issues:
     types: [opened, assigned]
-  # Note: pull_request_review_comment has limited support in Gitea
+  # Note: pull_request_review_comment has limited support in Forgejo
   # Use issue_comment instead which covers PR comments
 
 jobs:
@@ -21,7 +21,7 @@ jobs:
       contents: write
       pull-requests: write
       issues: write
-      # Note: Gitea Actions may not require id-token: write for basic functionality
+      # Note: Forgejo Actions may not require id-token: write for basic functionality
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -31,13 +31,13 @@ jobs:
       - name: Run Claude Assistant
         uses: markwylde/claude-code-gitea-action
         with:
-          gitea_token: ${{ secrets.GITEA_TOKEN }} # Use standard workflow token
+          forgejo_token: ${{ secrets.FORGEJO_TOKEN }} # Use standard workflow token
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           timeout_minutes: "60"
           trigger_phrase: "@claude"
-          # Optional: Customize for Gitea environment
+          # Optional: Customize for Forgejo environment
           custom_instructions: |
-            You are working in a Gitea environment. Be aware that:
+            You are working in a Forgejo environment. Be aware that:
             - Some GitHub Actions features may behave differently
             - Focus on core functionality and avoid advanced GitHub-specific features
             - Use standard git operations when possible

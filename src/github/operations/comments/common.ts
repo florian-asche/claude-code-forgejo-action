@@ -1,7 +1,7 @@
-import { GITEA_SERVER_URL } from "../../api/config";
+import { FORGEJO_SERVER_URL } from "../../api/config";
 
 function getSpinnerHtml(): string {
-  return `<img src="https://raw.githubusercontent.com/markwylde/claude-code-gitea-action/refs/heads/gitea/assets/spinner.gif" width="14px" height="14px" style="vertical-align: middle; margin-left: 4px;" />`;
+  return `<img src="https://raw.githubusercontent.com/florian-asche/claude-code-forgejo-action/refs/heads/main/assets/spinner.gif" width="14px" height="14px" style="vertical-align: middle; margin-left: 4px;" />`;
 }
 
 export const SPINNER_HTML = getSpinnerHtml();
@@ -11,7 +11,7 @@ export function createJobRunLink(
   repo: string,
   runId: string,
 ): string {
-  const jobRunUrl = `${GITEA_SERVER_URL}/${owner}/${repo}/actions/runs/${runId}`;
+  const jobRunUrl = `${FORGEJO_SERVER_URL}/${owner}/${repo}/actions/runs/${runId}`;
   return `[View job run](${jobRunUrl})`;
 }
 
@@ -20,7 +20,7 @@ export function createBranchLink(
   repo: string,
   branchName: string,
 ): string {
-  const branchUrl = `${GITEA_SERVER_URL}/${owner}/${repo}/src/branch/${branchName}/`;
+  const branchUrl = `${FORGEJO_SERVER_URL}/${owner}/${repo}/src/branch/${branchName}/`;
   return `\n[View branch](${branchUrl})`;
 }
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Gitea API Operations MCP Server
+// Forgejo API Operations MCP Server
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
@@ -10,35 +10,35 @@ const REPO_OWNER = process.env.REPO_OWNER;
 const REPO_NAME = process.env.REPO_NAME;
 const BRANCH_NAME = process.env.BRANCH_NAME;
 const GITHUB_TOKEN = process.env.GITHUB_TOKEN;
-const GITEA_API_URL = process.env.GITEA_API_URL || "https://api.github.com";
+const FORGEJO_API_URL = process.env.FORGEJO_API_URL || "https://api.github.com";
 
-console.log(`[GITEA-MCP] Starting Gitea API Operations MCP Server`);
-console.log(`[GITEA-MCP] REPO_OWNER: ${REPO_OWNER}`);
-console.log(`[GITEA-MCP] REPO_NAME: ${REPO_NAME}`);
-console.log(`[GITEA-MCP] BRANCH_NAME: ${BRANCH_NAME}`);
-console.log(`[GITEA-MCP] GITEA_API_URL: ${GITEA_API_URL}`);
-console.log(`[GITEA-MCP] GITHUB_TOKEN: ${GITHUB_TOKEN ? "***" : "undefined"}`);
+console.log(`[FORGEJO-MCP] Starting Forgejo API Operations MCP Server`);
+console.log(`[FORGEJO-MCP] REPO_OWNER: ${REPO_OWNER}`);
+console.log(`[FORGEJO-MCP] REPO_NAME: ${REPO_NAME}`);
+console.log(`[FORGEJO-MCP] BRANCH_NAME: ${BRANCH_NAME}`);
+console.log(`[FORGEJO-MCP] FORGEJO_API_URL: ${FORGEJO_API_URL}`);
+console.log(`[FORGEJO-MCP] GITHUB_TOKEN: ${GITHUB_TOKEN ? "***" : "undefined"}`);
 
 if (!REPO_OWNER || !REPO_NAME || !GITHUB_TOKEN) {
   console.error(
-    "[GITEA-MCP] Error: REPO_OWNER, REPO_NAME, and GITHUB_TOKEN environment variables are required",
+    "[FORGEJO-MCP] Error: REPO_OWNER, REPO_NAME, and GITHUB_TOKEN environment variables are required",
   );
   process.exit(1);
 }
 
 const server = new McpServer({
-  name: "Gitea API Operations Server",
+  name: "Forgejo API Operations Server",
   version: "0.0.1",
 });
 
-// Helper function to make authenticated requests to Gitea API
-async function giteaRequest(
+// Helper function to make authenticated requests to Forgejo API
+async function forgejoRequest(
   endpoint: string,
   method: string = "GET",
   body?: any,
 ): Promise<any> {
-  const url = `${GITEA_API_URL}${endpoint}`;
-  console.log(`[GITEA-MCP] Making ${method} request to: ${url}`);
+  const url = `${FORGEJO_API_URL}${endpoint}`;
+  console.log(`[FORGEJO-MCP] Making ${method} request to: ${url}`);
 
   const headers: Record<string, string> = {
     Authorization: `token ${GITHUB_TOKEN}`,
@@ -56,12 +56,12 @@ async function giteaRequest(
   });
 
   const responseText = await response.text();
-  console.log(`[GITEA-MCP] Response status: ${response.status}`);
-  console.log(`[GITEA-MCP] Response: ${responseText.substring(0, 500)}...`);
+  console.log(`[FORGEJO-MCP] Response status: ${response.status}`);
+  console.log(`[FORGEJO-MCP] Response: ${responseText.substring(0, 500)}...`);
 
   if (!response.ok) {
     throw new Error(
-      `Gitea API request failed: ${response.status} ${responseText}`,
+      `Forgejo API request failed: ${response.status} ${responseText}`,
     );
   }
 
@@ -77,7 +77,7 @@ server.tool(
   },
   async ({ issue_number }) => {
     try {
-      const issue = await giteaRequest(
+      const issue = await forgejoRequest(
         `/api/v1/repos/${REPO_OWNER}/${REPO_NAME}/issues/${issue_number}`,
       );
 
@@ -92,7 +92,7 @@ server.tool(
     } catch (error) {
       const errorMessage =
         error instanceof Error ? error.message : String(error);
-      console.error(`[GITEA-MCP] Error getting issue: ${errorMessage}`);
+      console.error(`[FORGEJO-MCP] Error getting issue: ${errorMessage}`);
       return {
         content: [
           {
@@ -136,7 +136,7 @@ server.tool(
         endpoint += `?${params.toString()}`;
       }
 
-      const comments = await giteaRequest(endpoint);
+      const comments = await forgejoRequest(endpoint);
 
       return {
         content: [
@@ -150,7 +150,7 @@ server.tool(
       const errorMessage =
         error instanceof Error ? error.message : String(error);
       console.error(
-        `[GITEA-MCP] Error getting issue comments: ${errorMessage}`,
+        `[FORGEJO-MCP] Error getting issue comments: ${errorMessage}`,
       );
       return {
         content: [
@@ -176,7 +176,7 @@ server.tool(
   },
   async ({ issue_number, body }) => {
     try {
-      const comment = await giteaRequest(
+      const comment = await forgejoRequest(
         `/api/v1/repos/${REPO_OWNER}/${REPO_NAME}/issues/${issue_number}/comments`,
         "POST",
         { body },
@@ -193,7 +193,7 @@ server.tool(
     } catch (error) {
       const errorMessage =
         error instanceof Error ? error.message : String(error);
-      console.error(`[GITEA-MCP] Error adding issue comment: ${errorMessage}`);
+      console.error(`[FORGEJO-MCP] Error adding issue comment: ${errorMessage}`);
       return {
         content: [
           {
@@ -220,7 +220,7 @@ server.tool(
   },
   async ({ owner, repo, commentId, body }) => {
     try {
-      const comment = await giteaRequest(
+      const comment = await forgejoRequest(
         `/api/v1/repos/${owner}/${repo}/issues/comments/${commentId}`,
         "PATCH",
         { body },
@@ -238,7 +238,7 @@ server.tool(
       const errorMessage =
         error instanceof Error ? error.message : String(error);
       console.error(
-        `[GITEA-MCP] Error updating issue comment: ${errorMessage}`,
+        `[FORGEJO-MCP] Error updating issue comment: ${errorMessage}`,
       );
       return {
         content: [
@@ -263,7 +263,7 @@ server.tool(
   },
   async ({ comment_id }) => {
     try {
-      await giteaRequest(
+      await forgejoRequest(
         `/api/v1/repos/${REPO_OWNER}/${REPO_NAME}/issues/comments/${comment_id}`,
         "DELETE",
       );
@@ -280,7 +280,7 @@ server.tool(
       const errorMessage =
         error instanceof Error ? error.message : String(error);
       console.error(
-        `[GITEA-MCP] Error deleting issue comment: ${errorMessage}`,
+        `[FORGEJO-MCP] Error deleting issue comment: ${errorMessage}`,
       );
       return {
         content: [
@@ -305,7 +305,7 @@ server.tool(
   },
   async ({ comment_id }) => {
     try {
-      const comment = await giteaRequest(
+      const comment = await forgejoRequest(
         `/api/v1/repos/${REPO_OWNER}/${REPO_NAME}/issues/comments/${comment_id}`,
       );
 
@@ -320,7 +320,7 @@ server.tool(
     } catch (error) {
       const errorMessage =
         error instanceof Error ? error.message : String(error);
-      console.error(`[GITEA-MCP] Error getting comment: ${errorMessage}`);
+      console.error(`[FORGEJO-MCP] Error getting comment: ${errorMessage}`);
       return {
         content: [
           {
@@ -391,7 +391,7 @@ server.tool(
         endpoint += `?${params.toString()}`;
       }
 
-      const issues = await giteaRequest(endpoint);
+      const issues = await forgejoRequest(endpoint);
 
       return {
         content: [
@@ -404,7 +404,7 @@ server.tool(
     } catch (error) {
       const errorMessage =
         error instanceof Error ? error.message : String(error);
-      console.error(`[GITEA-MCP] Error listing issues: ${errorMessage}`);
+      console.error(`[FORGEJO-MCP] Error listing issues: ${errorMessage}`);
       return {
         content: [
           {
@@ -450,7 +450,7 @@ server.tool(
       if (milestone) issueData.milestone = milestone;
       if (labels) issueData.labels = labels;
 
-      const issue = await giteaRequest(
+      const issue = await forgejoRequest(
         `/api/v1/repos/${REPO_OWNER}/${REPO_NAME}/issues`,
         "POST",
         issueData,
@@ -467,7 +467,7 @@ server.tool(
     } catch (error) {
       const errorMessage =
         error instanceof Error ? error.message : String(error);
-      console.error(`[GITEA-MCP] Error creating issue: ${errorMessage}`);
+      console.error(`[FORGEJO-MCP] Error creating issue: ${errorMessage}`);
       return {
         content: [
           {
@@ -526,7 +526,7 @@ server.tool(
       if (labels) updateData.labels = labels;
       if (state) updateData.state = state;
 
-      const issue = await giteaRequest(
+      const issue = await forgejoRequest(
         `/api/v1/repos/${REPO_OWNER}/${REPO_NAME}/issues/${issue_number}`,
         "PATCH",
         updateData,
@@ -543,7 +543,7 @@ server.tool(
     } catch (error) {
       const errorMessage =
         error instanceof Error ? error.message : String(error);
-      console.error(`[GITEA-MCP] Error updating issue: ${errorMessage}`);
+      console.error(`[FORGEJO-MCP] Error updating issue: ${errorMessage}`);
       return {
         content: [
           {
@@ -561,7 +561,7 @@ server.tool(
 // Get repository information
 server.tool("get_repository", "Get repository information", {}, async () => {
   try {
-    const repo = await giteaRequest(`/api/v1/repos/${REPO_OWNER}/${REPO_NAME}`);
+    const repo = await forgejoRequest(`/api/v1/repos/${REPO_OWNER}/${REPO_NAME}`);
 
     return {
       content: [
@@ -573,7 +573,7 @@ server.tool("get_repository", "Get repository information", {}, async () => {
     };
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
-    console.error(`[GITEA-MCP] Error getting repository: ${errorMessage}`);
+    console.error(`[FORGEJO-MCP] Error getting repository: ${errorMessage}`);
     return {
       content: [
         {
@@ -616,7 +616,7 @@ server.tool(
         endpoint += `?${params.toString()}`;
       }
 
-      const pulls = await giteaRequest(endpoint);
+      const pulls = await forgejoRequest(endpoint);
 
       return {
         content: [
@@ -629,7 +629,7 @@ server.tool(
     } catch (error) {
       const errorMessage =
         error instanceof Error ? error.message : String(error);
-      console.error(`[GITEA-MCP] Error listing pull requests: ${errorMessage}`);
+      console.error(`[FORGEJO-MCP] Error listing pull requests: ${errorMessage}`);
       return {
         content: [
           {
@@ -653,7 +653,7 @@ server.tool(
   },
   async ({ pull_number }) => {
     try {
-      const pull = await giteaRequest(
+      const pull = await forgejoRequest(
         `/api/v1/repos/${REPO_OWNER}/${REPO_NAME}/pulls/${pull_number}`,
       );
 
@@ -668,7 +668,7 @@ server.tool(
     } catch (error) {
       const errorMessage =
         error instanceof Error ? error.message : String(error);
-      console.error(`[GITEA-MCP] Error getting pull request: ${errorMessage}`);
+      console.error(`[FORGEJO-MCP] Error getting pull request: ${errorMessage}`);
       return {
         content: [
           {
@@ -728,7 +728,7 @@ server.tool(
       if (milestone) pullData.milestone = milestone;
       if (labels) pullData.labels = labels;
 
-      const pull = await giteaRequest(
+      const pull = await forgejoRequest(
         `/api/v1/repos/${REPO_OWNER}/${REPO_NAME}/pulls`,
         "POST",
         pullData,
@@ -745,7 +745,7 @@ server.tool(
     } catch (error) {
       const errorMessage =
         error instanceof Error ? error.message : String(error);
-      console.error(`[GITEA-MCP] Error creating pull request: ${errorMessage}`);
+      console.error(`[FORGEJO-MCP] Error creating pull request: ${errorMessage}`);
       return {
         content: [
           {
@@ -817,7 +817,7 @@ server.tool(
       if (allow_maintainer_edit !== undefined)
         updateData.allow_maintainer_edit = allow_maintainer_edit;
 
-      const pull = await giteaRequest(
+      const pull = await forgejoRequest(
         `/api/v1/repos/${REPO_OWNER}/${REPO_NAME}/pulls/${pull_number}`,
         "PATCH",
         updateData,
@@ -834,7 +834,7 @@ server.tool(
     } catch (error) {
       const errorMessage =
         error instanceof Error ? error.message : String(error);
-      console.error(`[GITEA-MCP] Error updating pull request: ${errorMessage}`);
+      console.error(`[FORGEJO-MCP] Error updating pull request: ${errorMessage}`);
       return {
         content: [
           {
@@ -891,7 +891,7 @@ server.tool(
       if (merge_message) mergeData.MergeMessageField = merge_message;
       if (merge_title) mergeData.MergeTitleField = merge_title;
 
-      const result = await giteaRequest(
+      const result = await forgejoRequest(
         `/api/v1/repos/${REPO_OWNER}/${REPO_NAME}/pulls/${pull_number}/merge`,
         "POST",
         mergeData,
@@ -908,7 +908,7 @@ server.tool(
     } catch (error) {
       const errorMessage =
         error instanceof Error ? error.message : String(error);
-      console.error(`[GITEA-MCP] Error merging pull request: ${errorMessage}`);
+      console.error(`[FORGEJO-MCP] Error merging pull request: ${errorMessage}`);
       return {
         content: [
           {
@@ -942,7 +942,7 @@ server.tool(
         endpoint += `?style=${style}`;
       }
 
-      await giteaRequest(endpoint, "POST");
+      await forgejoRequest(endpoint, "POST");
 
       return {
         content: [
@@ -956,7 +956,7 @@ server.tool(
       const errorMessage =
         error instanceof Error ? error.message : String(error);
       console.error(
-        `[GITEA-MCP] Error updating pull request branch: ${errorMessage}`,
+        `[FORGEJO-MCP] Error updating pull request branch: ${errorMessage}`,
       );
       return {
         content: [
@@ -981,7 +981,7 @@ server.tool(
   },
   async ({ pull_number }) => {
     try {
-      await giteaRequest(
+      await forgejoRequest(
         `/api/v1/repos/${REPO_OWNER}/${REPO_NAME}/pulls/${pull_number}/merge`,
         "GET",
       );
@@ -1008,7 +1008,7 @@ server.tool(
         };
       }
       console.error(
-        `[GITEA-MCP] Error checking pull request merge status: ${errorMessage}`,
+        `[FORGEJO-MCP] Error checking pull request merge status: ${errorMessage}`,
       );
       return {
         content: [
@@ -1038,7 +1038,7 @@ server.tool(
     try {
       const updateData = { ref: branch };
 
-      const issue = await giteaRequest(
+      const issue = await forgejoRequest(
         `/api/v1/repos/${REPO_OWNER}/${REPO_NAME}/issues/${issue_number}`,
         "PATCH",
         updateData,
@@ -1055,7 +1055,7 @@ server.tool(
     } catch (error) {
       const errorMessage =
         error instanceof Error ? error.message : String(error);
-      console.error(`[GITEA-MCP] Error setting issue branch: ${errorMessage}`);
+      console.error(`[FORGEJO-MCP] Error setting issue branch: ${errorMessage}`);
       return {
         content: [
           {
@@ -1090,7 +1090,7 @@ server.tool(
         endpoint += `?${params.toString()}`;
       }
 
-      const branches = await giteaRequest(endpoint);
+      const branches = await forgejoRequest(endpoint);
 
       return {
         content: [
@@ -1103,7 +1103,7 @@ server.tool(
     } catch (error) {
       const errorMessage =
         error instanceof Error ? error.message : String(error);
-      console.error(`[GITEA-MCP] Error listing branches: ${errorMessage}`);
+      console.error(`[FORGEJO-MCP] Error listing branches: ${errorMessage}`);
       return {
         content: [
           {
@@ -1127,7 +1127,7 @@ server.tool(
   },
   async ({ branch_name }) => {
     try {
-      const branch = await giteaRequest(
+      const branch = await forgejoRequest(
         `/api/v1/repos/${REPO_OWNER}/${REPO_NAME}/branches/${encodeURIComponent(branch_name)}`,
       );
 
@@ -1142,7 +1142,7 @@ server.tool(
     } catch (error) {
       const errorMessage =
         error instanceof Error ? error.message : String(error);
-      console.error(`[GITEA-MCP] Error getting branch: ${errorMessage}`);
+      console.error(`[FORGEJO-MCP] Error getting branch: ${errorMessage}`);
       return {
         content: [
           {
@@ -1169,7 +1169,7 @@ server.tool(
   },
   async ({ owner, repo, commentId, body }) => {
     try {
-      const comment = await giteaRequest(
+      const comment = await forgejoRequest(
         `/api/v1/repos/${owner}/${repo}/pulls/comments/${commentId}`,
         "PATCH",
         { body },
@@ -1187,7 +1187,7 @@ server.tool(
       const errorMessage =
         error instanceof Error ? error.message : String(error);
       console.error(
-        `[GITEA-MCP] Error updating pull request comment: ${errorMessage}`,
+        `[FORGEJO-MCP] Error updating pull request comment: ${errorMessage}`,
       );
       return {
         content: [
@@ -1229,7 +1229,7 @@ server.tool(
         deleteData.branch = branch;
       }
 
-      const result = await giteaRequest(
+      const result = await forgejoRequest(
         `/api/v1/repos/${owner}/${repo}/contents/${encodeURIComponent(filepath)}`,
         "DELETE",
         deleteData,
@@ -1246,7 +1246,7 @@ server.tool(
     } catch (error) {
       const errorMessage =
         error instanceof Error ? error.message : String(error);
-      console.error(`[GITEA-MCP] Error deleting file: ${errorMessage}`);
+      console.error(`[FORGEJO-MCP] Error deleting file: ${errorMessage}`);
       return {
         content: [
           {
@@ -1262,19 +1262,19 @@ server.tool(
 );
 
 async function runServer() {
-  console.log(`[GITEA-MCP] Starting MCP server transport...`);
+  console.log(`[FORGEJO-MCP] Starting MCP server transport...`);
   const transport = new StdioServerTransport();
-  console.log(`[GITEA-MCP] Connecting to transport...`);
+  console.log(`[FORGEJO-MCP] Connecting to transport...`);
   await server.connect(transport);
-  console.log(`[GITEA-MCP] Gitea MCP server connected and ready!`);
+  console.log(`[FORGEJO-MCP] Forgejo MCP server connected and ready!`);
   process.on("exit", () => {
-    console.log(`[GITEA-MCP] Server shutting down...`);
+    console.log(`[FORGEJO-MCP] Server shutting down...`);
     server.close();
   });
 }
 
-console.log(`[GITEA-MCP] Calling runServer()...`);
+console.log(`[FORGEJO-MCP] Calling runServer()...`);
 runServer().catch((error) => {
-  console.error(`[GITEA-MCP] Server startup failed:`, error);
+  console.error(`[FORGEJO-MCP] Server startup failed:`, error);
   process.exit(1);
 });

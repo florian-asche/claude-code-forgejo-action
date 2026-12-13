@@ -1,40 +1,40 @@
 import * as core from "@actions/core";
 import type { ParsedGitHubContext } from "../context";
-import type { GiteaApiClient } from "../api/gitea-client";
+import type { ForgejoApiClient } from "../api/forgejo-client";
 
 /**
  * Check if the actor has write permissions to the repository
- * @param api - The Gitea API client
+ * @param api - The Forgejo API client
  * @param context - The GitHub context
  * @returns true if the actor has write permissions, false otherwise
  */
 export async function checkWritePermissions(
-  api: GiteaApiClient,
+  api: ForgejoApiClient,
   context: ParsedGitHubContext,
 ): Promise<boolean> {
   const { repository, actor } = context;
 
   core.info(
-    `Environment check - GITEA_API_URL: ${process.env.GITEA_API_URL || "undefined"}`,
+    `Environment check - FORGEJO_API_URL: ${process.env.FORGEJO_API_URL || "undefined"}`,
   );
   core.info(`API client base URL: ${api.getBaseUrl?.() || "undefined"}`);
 
-  // For Gitea compatibility, check if we're in a non-GitHub environment
-  const giteaApiUrl = process.env.GITEA_API_URL?.trim();
-  const isGitea =
-    giteaApiUrl &&
-    giteaApiUrl !== "" &&
-    !giteaApiUrl.includes("api.github.com") &&
-    !giteaApiUrl.includes("github.com");
+  // For Forgejo compatibility, check if we're in a non-GitHub environment
+  const forgejoApiUrl = process.env.FORGEJO_API_URL?.trim();
+  const isForgejo =
+    forgejoApiUrl &&
+    forgejoApiUrl !== "" &&
+    !forgejoApiUrl.includes("api.github.com") &&
+    !forgejoApiUrl.includes("github.com");
 
-  if (isGitea) {
+  if (isForgejo) {
     core.info(
-      `Detected Gitea environment (${giteaApiUrl}), assuming actor has permissions`,
+      `Detected Forgejo environment (${forgejoApiUrl}), assuming actor has permissions`,
     );
     return true;
   }
 
-  // Also check if the API client base URL suggests we're using Gitea
+  // Also check if the API client base URL suggests we're using Forgejo
   const apiUrl = api.getBaseUrl?.() || "";
   if (
     apiUrl &&

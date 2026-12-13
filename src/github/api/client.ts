@@ -1,17 +1,17 @@
-import { GiteaApiClient, createGiteaClient } from "./gitea-client";
+import { ForgejoApiClient, createForgejoClient } from "./forgejo-client";
 
 export type GitHubClient = {
-  api: GiteaApiClient;
+  api: ForgejoApiClient;
 };
 
 export function createClient(token: string): GitHubClient {
-  // Use the GITEA_API_URL environment variable if provided
-  const apiUrl = process.env.GITEA_API_URL;
+  // Use the FORGEJO_API_URL environment variable if provided
+  const apiUrl = process.env.FORGEJO_API_URL;
   console.log(
     `Creating client with API URL: ${apiUrl || "default (https://api.github.com)"}`,
   );
 
   return {
-    api: apiUrl ? new GiteaApiClient(token, apiUrl) : createGiteaClient(token),
+    api: apiUrl ? new ForgejoApiClient(token, apiUrl) : createForgejoClient(token),
   };
 }
