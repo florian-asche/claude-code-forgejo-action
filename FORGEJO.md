@@ -1,25 +1,25 @@
-# Fork für Forgejo: Prüfung und Härtung
+# Fork for Forgejo: review and hardening
 
-Fork von [markwylde/claude-code-gitea-action](https://github.com/markwylde/claude-code-gitea-action) (Stand `a07444b`, 2026-06-11). Geprüft am 2026-12-13.
+Fork of [markwylde/claude-code-gitea-action](https://github.com/markwylde/claude-code-gitea-action) at `a07444b` (2026-06-11). Reviewed on 2026-12-13.
 
-## Ergebnis der Code-Prüfung
-Keine Backdoor, kein Schadcode, kein Datenabfluss gefunden. Geprüft: `action.yml`, alle Netzwerkaufrufe (nur Forgejo/Gitea-API über `GITEA_API_URL`), `child_process`, Lockfiles (alle Pakete von registry.npmjs.org, keine Install-Skripte), Skripte, `.github`, die letzten Commits (kleine, plausible Fixes). Nicht geprüft: der Quellcode der npm-Abhängigkeiten selbst und Tippfehler-Pakete im Detail, kein Lauf mit Netzwerkmitschnitt, keine Typprüfung (kein Node/Bun lokal).
+## Review result
+No backdoor, malicious code or data exfiltration found. Reviewed: `action.yml`, all network calls (only the Forgejo/Gitea API via `GITEA_API_URL`), `child_process`, lockfiles (all packages from registry.npmjs.org, no install scripts), scripts, `.github`, and the latest commits (small, plausible fixes). Not reviewed: the source of the npm dependencies themselves, typosquatting in detail, no runtime/network capture, no type check (no Node/Bun locally).
 
-## Gefundene Schwachstellen (in Branch `forgejo-hardening` behoben)
-| Fund | Risiko | Fix |
+## Findings (fixed in branch `forgejo-hardening`)
+| Finding | Risk | Fix |
 |---|---|---|
-| `local-git-ops-server.ts`: Git-Befehle als Shell-String mit `execSync` (Commit-Message, Branch, Pfade vom Modell/Prompt) | Shell-Injection: Prompt-Injection über PR/Issue-Text kann beliebige Befehle mit Token auf dem Runner ausführen | `execFileSync("git", [args])` ohne Shell, `--` vor Pfaden, `assertSafeRef` für Branchnamen |
-| `fetcher.ts`: `git hash-object "${path}"` per `execSync` | Dasselbe über Dateinamen | `execFileSync` |
-| `action.yml`: `${{ inputs... }}` direkt in `run:` | Script-Injection über Inputs/Outputs | Übergabe per `env:` |
-| `anthropics/claude-code-base-action@v0.0.63` nur per Tag | Tag kann verschoben werden; die Action bekommt Token und Secrets | auf Commit-SHA gepinnt |
-| `bun install` führt Install-Skripte aus | Supply-Chain | `--ignore-scripts --frozen-lockfile` |
+| `local-git-ops-server.ts`: git commands as shell strings via `execSync` (commit message, branch, paths from the model/prompt) | Shell injection: prompt injection via PR/issue text can run arbitrary commands with the token on the runner | `execFileSync("git", [args])` without a shell, `--` before paths, `assertSafeRef` for branch names |
+| `fetcher.ts`: `git hash-object "${path}"` via `execSync` | Same, via file names | `execFileSync` |
+| `action.yml`: `${{ inputs... }}` directly in `run:` | Script injection via inputs/outputs | Passed via `env:` |
+| `anthropics/claude-code-base-action@v0.0.63` pinned by tag only | Tag can be moved; the action receives tokens and secrets | Pinned to commit SHA |
+| `bun install` runs install scripts | Supply chain | `--ignore-scripts --frozen-lockfile` |
 
-## Weiterhin zu beachten (bewusst nicht geändert)
-- Remote-URL im Checkout enthält das Forgejo-Token (`git-config.ts`). Akzeptabel auf kurzlebigen Runnern, nicht auf dauerhaften Hosts.
-- `curl -fsSL https://claude.ai/install.sh | bash -s 1.0.117`: offizielle Quelle, Version fest, aber ohne Prüfsumme. Alternative: Binary im Runner-Image vorinstallieren und `path_to_claude_code_executable` setzen.
-- Die Action gibt Secrets (Token, API-Key/OAuth-Token) an das Modell-Umfeld weiter; Prompt-Injection ist das Hauptrisiko. Daher: `allowed_tools` knapp halten, Trigger nur für vertrauenswürdige Autoren (z. B. Renovate), Token mit minimalen Rechten.
+## Still to keep in mind (intentionally unchanged)
+- The checkout remote URL contains the Forgejo token (`git-config.ts`). Acceptable on short-lived runners, not on persistent hosts.
+- `curl -fsSL https://claude.ai/install.sh | bash -s 1.0.117`: official source, fixed version, but no checksum. Alternative: preinstall the binary in the runner image and set `path_to_claude_code_executable`.
+- The action exposes secrets (token, API key/OAuth token) to the model environment; prompt injection is the main risk. Keep `allowed_tools` minimal, trigger only for trusted authors (e.g. Renovate), use a token with minimal permissions.
 
-## Nutzung in Forgejo
+## Usage in Forgejo
 ```yaml
 - uses: https://github.com/florian-asche/claude-code-gitea-action@<commit-sha>
   with:
@@ -27,4 +27,4 @@ Keine Backdoor, kein Schadcode, kein Datenabfluss gefunden. Geprüft: `action.ym
     claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
     direct_prompt: "/helm-review-renovate-pr ${{ github.event.pull_request.html_url }}"
 ```
-Immer auf einen Commit-SHA des Forks pinnen, nicht auf einen Branch.
+Always pin to a commit SHA of the fork, never a branch.
