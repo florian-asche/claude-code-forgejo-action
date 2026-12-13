@@ -21,7 +21,7 @@ No backdoor, malicious code or data exfiltration found. Reviewed: `action.yml`, 
 
 ## Usage in Forgejo
 ```yaml
-- uses: https://github.com/florian-asche/claude-code-gitea-action@<commit-sha>
+- uses: https://github.com/florian-asche/claude-code-forgejo-action@<commit-sha>
   with:
     gitea_token: ${{ secrets.FORGEJO_TOKEN }}
     claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
