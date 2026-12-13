@@ -11,14 +11,14 @@ const REPO_NAME = process.env.REPO_NAME;
 const BRANCH_NAME = process.env.BRANCH_NAME;
 const REPO_DIR = process.env.REPO_DIR || process.cwd();
 const GITHUB_TOKEN = process.env.GITHUB_TOKEN;
-const GITEA_API_URL = process.env.GITEA_API_URL || "https://api.github.com";
+const FORGEJO_API_URL = process.env.FORGEJO_API_URL || "https://api.github.com";
 
 console.log(`[LOCAL-GIT-MCP] Starting Local Git Operations MCP Server`);
 console.log(`[LOCAL-GIT-MCP] REPO_OWNER: ${REPO_OWNER}`);
 console.log(`[LOCAL-GIT-MCP] REPO_NAME: ${REPO_NAME}`);
 console.log(`[LOCAL-GIT-MCP] BRANCH_NAME: ${BRANCH_NAME}`);
 console.log(`[LOCAL-GIT-MCP] REPO_DIR: ${REPO_DIR}`);
-console.log(`[LOCAL-GIT-MCP] GITEA_API_URL: ${GITEA_API_URL}`);
+console.log(`[LOCAL-GIT-MCP] FORGEJO_API_URL: ${FORGEJO_API_URL}`);
 console.log(
   `[LOCAL-GIT-MCP] GITHUB_TOKEN: ${GITHUB_TOKEN ? "***" : "undefined"}`,
 );
@@ -177,7 +177,11 @@ server.tool(
           console.log(
             `[LOCAL-GIT-MCP] Attempting to fetch ${branch_name} from remote`,
           );
-          runGitCommand(["fetch", "origin", `${assertSafeRef(branch_name)}:${branch_name}`]);
+          runGitCommand([
+            "fetch",
+            "origin",
+            `${assertSafeRef(branch_name)}:${branch_name}`,
+          ]);
           branchExists = true;
         } catch (error) {
           console.log(
@@ -306,7 +310,11 @@ server.tool(
   async ({ force = false }) => {
     try {
       // Get current branch name
-      const currentBranch = runGitCommand(["rev-parse", "--abbrev-ref", "HEAD"]);
+      const currentBranch = runGitCommand([
+        "rev-parse",
+        "--abbrev-ref",
+        "HEAD",
+      ]);
 
       // Push the branch
       runGitCommand(
@@ -340,10 +348,10 @@ server.tool(
   },
 );
 
-// Create pull request tool (uses Gitea API)
+// Create pull request tool (uses Forgejo API)
 server.tool(
   "create_pull_request",
-  "Create a pull request using Gitea API",
+  "Create a pull request using Forgejo API",
   {
     title: z.string().describe("Pull request title"),
     body: z.string().describe("Pull request body/description"),
@@ -365,9 +373,9 @@ server.tool(
       const currentBranch =
         head_branch || runGitCommand(["rev-parse", "--abbrev-ref", "HEAD"]);
 
-      // Create PR using Gitea API
+      // Create PR using Forgejo API
       const response = await fetch(
-        `${GITEA_API_URL}/repos/${REPO_OWNER}/${REPO_NAME}/pulls`,
+        `${FORGEJO_API_URL}/repos/${REPO_OWNER}/${REPO_NAME}/pulls`,
         {
           method: "POST",
           headers: {

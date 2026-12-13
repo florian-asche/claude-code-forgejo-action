@@ -193,8 +193,8 @@ describe("generatePrompt", () => {
     expect(prompt).toContain(
       "<trigger_context>new issue with '@claude' in body</trigger_context>",
     );
-    expect(prompt).toContain("mcp__gitea__update_issue_comment");
-    expect(prompt).toContain("mcp__gitea__list_branches");
+    expect(prompt).toContain("mcp__forgejo__update_issue_comment");
+    expect(prompt).toContain("mcp__forgejo__list_branches");
   });
 
   test("should generate prompt for issue assigned event", () => {
@@ -219,7 +219,7 @@ describe("generatePrompt", () => {
     expect(prompt).toContain(
       "<trigger_context>issue assigned to 'claude-bot'</trigger_context>",
     );
-    expect(prompt).toContain("mcp__gitea__list_branches");
+    expect(prompt).toContain("mcp__forgejo__list_branches");
     expect(prompt).toContain("mcp__local_git_ops__checkout_branch");
   });
 
@@ -366,8 +366,8 @@ describe("generatePrompt", () => {
     const prompt = generatePrompt(envVars, mockGitHubData, false);
 
     // Should contain Issue-specific instructions
-    expect(prompt).toContain("mcp__gitea__update_issue_comment");
-    expect(prompt).toContain("mcp__gitea__list_branches");
+    expect(prompt).toContain("mcp__forgejo__update_issue_comment");
+    expect(prompt).toContain("mcp__forgejo__list_branches");
     expect(prompt).toContain("mcp__local_git_ops__checkout_branch");
 
     // Should NOT contain PR-specific instructions
@@ -485,8 +485,8 @@ describe("buildAllowedToolsString", () => {
 
     expect(result).toContain("Edit");
     expect(result).toContain("Glob");
-    expect(result).toContain("mcp__gitea__update_issue_comment");
-    expect(result).toContain("mcp__gitea__update_pull_request_comment");
+    expect(result).toContain("mcp__forgejo__update_issue_comment");
+    expect(result).toContain("mcp__forgejo__update_pull_request_comment");
   });
 
   test("should include commit signing tools when enabled", () => {

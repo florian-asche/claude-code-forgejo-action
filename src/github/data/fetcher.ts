@@ -47,7 +47,7 @@ export async function fetchGitHubData({
   let reviewData: { nodes: GitHubReview[] } | null = null;
 
   try {
-    // Use REST API for all requests (works with both GitHub and Gitea)
+    // Use REST API for all requests (works with both GitHub and Forgejo)
     if (isPR) {
       console.log(`Fetching PR #${prNumber} data using REST API`);
       const prResponse = await client.api.getPullRequest(
@@ -110,7 +110,7 @@ export async function fetchGitHubData({
         changedFiles = []; // Ensure we have an empty array
       }
 
-      reviewData = { nodes: [] }; // Simplified for Gitea
+      reviewData = { nodes: [] }; // Simplified for Forgejo
     } else {
       console.log(`Fetching issue #${prNumber} data using REST API`);
       const issueResponse = await client.api.getIssue(

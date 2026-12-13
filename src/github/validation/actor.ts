@@ -5,21 +5,21 @@
  * Prevents automated tools or bots from triggering Claude
  */
 
-import type { GiteaApiClient } from "../api/gitea-client";
+import type { ForgejoApiClient } from "../api/forgejo-client";
 import type { ParsedGitHubContext } from "../context";
 
 export async function checkHumanActor(
-  api: GiteaApiClient,
+  api: ForgejoApiClient,
   githubContext: ParsedGitHubContext,
 ) {
-  // Check if we're in a Gitea environment
-  const isGitea =
-    process.env.GITEA_API_URL &&
-    !process.env.GITEA_API_URL.includes("api.github.com");
+  // Check if we're in a Forgejo environment
+  const isForgejo =
+    process.env.FORGEJO_API_URL &&
+    !process.env.FORGEJO_API_URL.includes("api.github.com");
 
-  if (isGitea) {
+  if (isForgejo) {
     console.log(
-      `Detected Gitea environment, skipping actor type validation for: ${githubContext.actor}`,
+      `Detected Forgejo environment, skipping actor type validation for: ${githubContext.actor}`,
     );
     return;
   }

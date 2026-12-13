@@ -1,5 +1,5 @@
 import type { GitHubClient } from "../api/client";
-import { GITEA_SERVER_URL } from "../api/config";
+import { FORGEJO_SERVER_URL } from "../api/config";
 import {
   branchHasChanges,
   fetchBranch,
@@ -18,17 +18,17 @@ export async function checkAndDeleteEmptyBranch(
   let shouldDeleteBranch = false;
 
   if (claudeBranch) {
-    // Check if we're using Gitea or GitHub
-    const giteaApiUrl = process.env.GITEA_API_URL?.trim();
-    const isGitea =
-      giteaApiUrl &&
-      giteaApiUrl !== "" &&
-      !giteaApiUrl.includes("api.github.com") &&
-      !giteaApiUrl.includes("github.com");
+    // Check if we're using Forgejo or GitHub
+    const forgejoApiUrl = process.env.FORGEJO_API_URL?.trim();
+    const isForgejo =
+      forgejoApiUrl &&
+      forgejoApiUrl !== "" &&
+      !forgejoApiUrl.includes("api.github.com") &&
+      !forgejoApiUrl.includes("github.com");
 
-    if (isGitea) {
-      // Use local git operations for Gitea
-      console.log("Using local git commands for branch check (Gitea mode)");
+    if (isForgejo) {
+      // Use local git operations for Forgejo
+      console.log("Using local git commands for branch check (Forgejo mode)");
 
       try {
         // Fetch latest changes from remote
@@ -46,7 +46,7 @@ export async function checkAndDeleteEmptyBranch(
             console.log(
               `Branch ${claudeBranch} appears to have commits (different SHA from base)`,
             );
-            const branchUrl = `${GITEA_SERVER_URL}/${owner}/${repo}/src/branch/${claudeBranch}`;
+            const branchUrl = `${FORGEJO_SERVER_URL}/${owner}/${repo}/src/branch/${claudeBranch}`;
             branchLink = `\n[View branch](${branchUrl})`;
           } else {
             console.log(
@@ -63,7 +63,7 @@ export async function checkAndDeleteEmptyBranch(
             console.log(
               `Branch ${claudeBranch} exists but SHA comparison failed, assuming it has commits`,
             );
-            const branchUrl = `${GITEA_SERVER_URL}/${owner}/${repo}/src/branch/${claudeBranch}`;
+            const branchUrl = `${FORGEJO_SERVER_URL}/${owner}/${repo}/src/branch/${claudeBranch}`;
             branchLink = `\n[View branch](${branchUrl})`;
           } else {
             console.log(
@@ -76,7 +76,7 @@ export async function checkAndDeleteEmptyBranch(
         console.error("Error checking branch with git commands:", error);
         // For errors, assume the branch has commits to be safe
         console.log("Assuming branch exists due to git command error");
-        const branchUrl = `${GITEA_SERVER_URL}/${owner}/${repo}/src/branch/${claudeBranch}`;
+        const branchUrl = `${FORGEJO_SERVER_URL}/${owner}/${repo}/src/branch/${claudeBranch}`;
         branchLink = `\n[View branch](${branchUrl})`;
       }
     } else {
@@ -106,7 +106,7 @@ export async function checkAndDeleteEmptyBranch(
           console.log(
             `Branch ${claudeBranch} appears to have commits (different SHA from base)`,
           );
-          const branchUrl = `${GITEA_SERVER_URL}/${owner}/${repo}/src/branch/${claudeBranch}`;
+          const branchUrl = `${FORGEJO_SERVER_URL}/${owner}/${repo}/src/branch/${claudeBranch}`;
           branchLink = `\n[View branch](${branchUrl})`;
         } else {
           console.log(
@@ -127,7 +127,7 @@ export async function checkAndDeleteEmptyBranch(
         } else {
           // For other errors, assume the branch has commits to be safe
           console.log("Assuming branch exists due to non-404 error");
-          const branchUrl = `${GITEA_SERVER_URL}/${owner}/${repo}/src/branch/${claudeBranch}`;
+          const branchUrl = `${FORGEJO_SERVER_URL}/${owner}/${repo}/src/branch/${claudeBranch}`;
           branchLink = `\n[View branch](${branchUrl})`;
         }
       }

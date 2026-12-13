@@ -1,5 +1,5 @@
-name: "Claude Code Action Official"
-description: "General-purpose Claude agent for GitHub PRs and issues. Can answer questions and implement code changes."
+name: "Claude Code Action for Forgejo"
+description: "Claude Code agent for Forgejo pull requests and issues. Answers questions and implements code changes."
 branding:
   icon: "at-sign"
   color: "orange"
@@ -90,8 +90,8 @@ inputs:
     description: "Claude Code OAuth token (alternative to anthropic_api_key)"
     required: false
     default: ""
-  gitea_token:
-    description: "Gitea token with repo and pull request permissions (defaults to GITHUB_TOKEN)"
+  forgejo_token:
+    description: "Forgejo token with repo and pull request permissions (defaults to GITHUB_TOKEN)"
     required: false
   path_to_claude_code_executable:
     description: "Path to a custom Claude Code executable to use instead of installing"
@@ -169,10 +169,10 @@ runs:
         DIRECT_PROMPT: ${{ inputs.direct_prompt }}
         OVERRIDE_PROMPT: ${{ inputs.override_prompt }}
         ADDITIONAL_PERMISSIONS: ${{ inputs.additional_permissions }}
-        OVERRIDE_GITHUB_TOKEN: ${{ inputs.gitea_token }}
+        OVERRIDE_GITHUB_TOKEN: ${{ inputs.forgejo_token }}
         GITHUB_TOKEN: ${{ github.token }}
         GITHUB_RUN_ID: ${{ github.run_id }}
-        GITEA_API_URL: ${{ env.GITHUB_SERVER_URL }}
+        FORGEJO_API_URL: ${{ env.GITHUB_SERVER_URL }}
         ANTHROPIC_API_KEY: ${{ inputs.anthropic_api_key }}
 
     - name: Install Claude
@@ -192,11 +192,10 @@ runs:
           echo "$CLAUDE_DIR" >> "$GITHUB_PATH"
         fi
     # TODO pass claude_code_executable as input and use it here
-
     - name: Run Claude Code
       id: claude-code
       if: steps.prepare.outputs.contains_trigger == 'true'
-      uses: anthropics/claude-code-base-action@e8132bc5e637a42c27763fc757faa37e1ee43b34 # v0.0.63 (SHA gepinnt)
+      uses: https://github.com/anthropics/claude-code-base-action@e8132bc5e637a42c27763fc757faa37e1ee43b34 # v0.0.63 (SHA gepinnt)
       with:
         prompt_file: /tmp/claude-prompts/claude-prompt.txt
         allowed_tools: ${{ env.ALLOWED_TOOLS }}
@@ -228,7 +227,7 @@ runs:
         USE_VERTEX: ${{ inputs.use_vertex }}
         ANTHROPIC_API_KEY: ${{ inputs.anthropic_api_key }}
         CLAUDE_CODE_OAUTH_TOKEN: ${{ inputs.claude_code_oauth_token }}
-        
+
         # New settings support
         SETTINGS: ${{ inputs.settings }}
         SYSTEM_PROMPT: ${{ inputs.system_prompt }}
@@ -239,7 +238,7 @@ runs:
 
         # GitHub token for repository access
         GITHUB_TOKEN: ${{ steps.prepare.outputs.GITHUB_TOKEN }}
-        GITEA_API_URL: ${{ env.GITHUB_SERVER_URL }}
+        FORGEJO_API_URL: ${{ env.GITHUB_SERVER_URL }}
 
         # Git configuration
         CLAUDE_GIT_NAME: ${{ inputs.claude_git_name }}
@@ -281,7 +280,7 @@ runs:
         TRIGGER_USERNAME: ${{ github.event.comment.user.login || github.event.issue.user.login || github.event.pull_request.user.login || github.event.sender.login || github.triggering_actor || github.actor || '' }}
         PREPARE_SUCCESS: ${{ steps.prepare.outcome == 'success' }}
         PREPARE_ERROR: ${{ steps.prepare.outputs.prepare_error || '' }}
-        GITEA_API_URL: ${{ env.GITHUB_SERVER_URL }}
+        FORGEJO_API_URL: ${{ env.GITHUB_SERVER_URL }}
 
     - name: Display Claude Code Report
       if: steps.prepare.outputs.contains_trigger == 'true' && steps.claude-code.outputs.execution_file != ''

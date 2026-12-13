@@ -1,0 +1,23 @@
+name: Claude PR Review with Custom Forgejo URL
+on:
+  pull_request:
+    types: [opened, synchronize]
+  issue_comment:
+    types: [created]
+
+jobs:
+  claude-review:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Claude Code Analysis
+        uses: florian-asche/claude-code-forgejo-action@forgejo
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          claude-api-key: ${{ secrets.CLAUDE_API_KEY }}
+        env:
+          # Set this to your public Forgejo URL to override the internal container URL
+          # This ensures that links in comments point to the correct public URL
+          FORGEJO_SERVER_URL: https://forgejo.example.com
+
+          # Note: GITHUB_SERVER_URL is automatically set by Forgejo Actions to the internal URL
+          # but it will be overridden by FORGEJO_SERVER_URL if set above

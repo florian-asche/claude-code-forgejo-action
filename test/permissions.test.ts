@@ -43,7 +43,7 @@ describe("checkWritePermissions", () => {
 
   beforeEach(() => {
     infoSpy = spyOn(core, "info").mockImplementation(() => {});
-    process.env.GITEA_API_URL = "https://gitea.example.com/api/v1";
+    process.env.FORGEJO_API_URL = "https://forgejo.example.com/api/v1";
   });
 
   afterEach(() => {
@@ -51,13 +51,15 @@ describe("checkWritePermissions", () => {
     process.env = { ...originalEnv };
   });
 
-  test("returns true immediately in Gitea environments", async () => {
-    const client = { api: { getBaseUrl: () => "https://gitea.example.com/api/v1" } } as any;
+  test("returns true immediately in Forgejo environments", async () => {
+    const client = {
+      api: { getBaseUrl: () => "https://forgejo.example.com/api/v1" },
+    } as any;
     const result = await checkWritePermissions(client, baseContext);
 
     expect(result).toBe(true);
     expect(infoSpy).toHaveBeenCalledWith(
-      "Detected Gitea environment (https://gitea.example.com/api/v1), assuming actor has permissions",
+      "Detected Forgejo environment (https://forgejo.example.com/api/v1), assuming actor has permissions",
     );
   });
 });

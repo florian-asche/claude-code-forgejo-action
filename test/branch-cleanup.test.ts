@@ -1,7 +1,7 @@
 import { describe, test, expect, beforeEach, afterEach, spyOn } from "bun:test";
 import { checkAndDeleteEmptyBranch } from "../src/github/operations/branch-cleanup";
 import type { GitHubClient } from "../src/github/api/client";
-import { GITEA_SERVER_URL } from "../src/github/api/config";
+import { FORGEJO_SERVER_URL } from "../src/github/api/config";
 
 describe("checkAndDeleteEmptyBranch", () => {
   let consoleLogSpy: any;
@@ -11,7 +11,7 @@ describe("checkAndDeleteEmptyBranch", () => {
   beforeEach(() => {
     consoleLogSpy = spyOn(console, "log").mockImplementation(() => {});
     consoleErrorSpy = spyOn(console, "error").mockImplementation(() => {});
-    delete process.env.GITEA_API_URL; // ensure GitHub mode for predictable behaviour
+    delete process.env.FORGEJO_API_URL; // ensure GitHub mode for predictable behaviour
   });
 
   afterEach(() => {
@@ -89,7 +89,7 @@ describe("checkAndDeleteEmptyBranch", () => {
 
     expect(result.shouldDeleteBranch).toBe(false);
     expect(result.branchLink).toBe(
-      `\n[View branch](${GITEA_SERVER_URL}/owner/repo/src/branch/claude/issue-123)`,
+      `\n[View branch](${FORGEJO_SERVER_URL}/owner/repo/src/branch/claude/issue-123)`,
     );
     expect(consoleLogSpy).toHaveBeenCalledWith(
       "Branch claude/issue-123 appears to have commits (different SHA from base)",
@@ -97,7 +97,9 @@ describe("checkAndDeleteEmptyBranch", () => {
   });
 
   test("falls back to branch link when API call fails", async () => {
-    const client = createMockClient({ error: Object.assign(new Error("boom"), { status: 500 }) });
+    const client = createMockClient({
+      error: Object.assign(new Error("boom"), { status: 500 }),
+    });
     const result = await checkAndDeleteEmptyBranch(
       client,
       "owner",
@@ -108,7 +110,7 @@ describe("checkAndDeleteEmptyBranch", () => {
 
     expect(result.shouldDeleteBranch).toBe(false);
     expect(result.branchLink).toBe(
-      `\n[View branch](${GITEA_SERVER_URL}/owner/repo/src/branch/claude/issue-123)`,
+      `\n[View branch](${FORGEJO_SERVER_URL}/owner/repo/src/branch/claude/issue-123)`,
     );
     expect(consoleErrorSpy).toHaveBeenCalledWith(
       "Error checking branch:",

@@ -1,6 +1,6 @@
-# Migration Guide: Pure Actions & Gitea Compatibility
+# Migration Guide: Pure Actions & Forgejo Compatibility
 
-This document outlines the changes made to migrate from GitHub App authentication to pure GitHub Actions and add Gitea compatibility.
+This document outlines the changes made to migrate from GitHub App authentication to pure GitHub Actions and add Forgejo compatibility.
 
 ## What Changed
 
@@ -16,11 +16,11 @@ This document outlines the changes made to migrate from GitHub App authenticatio
 - **After**: Includes built-in Claude execution engine
 - **Benefit**: Complete control over functionality, no external action dependencies
 
-### 3. Gitea Compatibility
+### 3. Forgejo Compatibility
 
 - **Before**: GitHub-specific triggers and authentication
-- **After**: Compatible with Gitea Actions (with some limitations)
-- **Benefit**: Works with self-hosted Gitea instances
+- **After**: Compatible with Forgejo Actions (with some limitations)
+- **Benefit**: Works with self-hosted Forgejo instances
 
 ## Required Changes for Existing Users
 
@@ -56,18 +56,18 @@ Now required to explicitly provide a GitHub token:
 # After (required)
 - uses: anthropics/claude-code-action@beta
   with:
-    gitea_token: ${{ secrets.GITHUB_TOKEN }}
+    forgejo_token: ${{ secrets.GITHUB_TOKEN }}
     anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
 ```
 
-## Gitea Setup
+## Forgejo Setup
 
-### 1. Basic Gitea Workflow
+### 1. Basic Forgejo Workflow
 
-Use the example in `examples/gitea-claude.yml`:
+Use the example in `examples/forgejo-claude.yml`:
 
 ```yaml
-name: Claude Assistant for Gitea
+name: Claude Assistant for Forgejo
 
 on:
   issue_comment:
@@ -92,24 +92,24 @@ jobs:
           fetch-depth: 0
 
       - name: Run Claude Assistant
-        uses: ./ # Adjust path as needed for your Gitea setup
+        uses: ./ # Adjust path as needed for your Forgejo setup
         with:
-          gitea_token: ${{ secrets.GITHUB_TOKEN }}
+          forgejo_token: ${{ secrets.GITHUB_TOKEN }}
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
 ```
 
-### 2. Gitea Limitations
+### 2. Forgejo Limitations
 
-Be aware of these Gitea Actions limitations:
+Be aware of these Forgejo Actions limitations:
 
-- **`issue_comment` on PRs**: May not trigger reliably in some Gitea versions
+- **`issue_comment` on PRs**: May not trigger reliably in some Forgejo versions
 - **`pull_request_review_comment`**: Limited support compared to GitHub
 - **GraphQL API**: Not supported - action automatically falls back to REST API
 - **Cross-repository access**: Token permissions may be more restrictive
 - **Workflow triggers**: Some advanced trigger conditions may not work
-- **Permission checking**: Simplified for Gitea compatibility
+- **Permission checking**: Simplified for Forgejo compatibility
 
-### 3. Gitea Workarounds
+### 3. Forgejo Workarounds
 
 #### For PR Comments
 
@@ -123,7 +123,7 @@ on:
 
 #### For Code Review Comments
 
-Gitea has limited support for code review comment webhooks. Consider using:
+Forgejo has limited support for code review comment webhooks. Consider using:
 
 - Regular issue comments on PRs
 - Manual trigger via issue assignment
@@ -149,11 +149,11 @@ Gitea has limited support for code review comment webhooks. Consider using:
 - Customizable tool management
 - Easier debugging and modifications
 
-### 4. Gitea Support
+### 4. Forgejo Support
 
-- Compatible with self-hosted Gitea
+- Compatible with self-hosted Forgejo
 - Automatic fallback to REST API (no GraphQL dependency)
-- Simplified permission checking for Gitea environments
+- Simplified permission checking for Forgejo environments
 - Reduced external dependencies
 - Standard Actions workflow patterns
 
@@ -173,7 +173,7 @@ permissions:
   issues: write
 ```
 
-#### 2. Gitea Trigger Issues
+#### 2. Forgejo Trigger Issues
 
 **Error**: Workflow not triggering on PR comments
 **Solution**: Use `issue_comment` instead of `pull_request_review_comment`
@@ -183,21 +183,21 @@ permissions:
 **Error**: "Module not found" or TypeScript errors
 **Solution**: Run `npm install` or `bun install` to update dependencies
 
-### Gitea-Specific Issues
+### Forgejo-Specific Issues
 
 #### 1. Authentication Errors
 
 **Error**: "Failed to check permissions: HttpError: Bad credentials"
-**Solution**: This is normal in Gitea environments. The action automatically detects Gitea and bypasses GitHub-specific permission checks.
+**Solution**: This is normal in Forgejo environments. The action automatically detects Forgejo and bypasses GitHub-specific permission checks.
 
 #### 1a. User Profile API Errors
 
 **Error**: "Prepare step failed with error: Visit Project" or "GET /users/{username} - 404"
-**Solution**: This occurs when Gitea's user profile API differs from GitHub's. The action automatically detects Gitea and skips user type validation.
+**Solution**: This occurs when Forgejo's user profile API differs from GitHub's. The action automatically detects Forgejo and skips user type validation.
 
 #### 2. Limited Event Support
 
-Some GitHub Events may not be fully supported in Gitea. Use basic triggers:
+Some GitHub Events may not be fully supported in Forgejo. Use basic triggers:
 
 - `issue_comment` for comments
 - `issues` for issue events
@@ -205,7 +205,7 @@ Some GitHub Events may not be fully supported in Gitea. Use basic triggers:
 
 #### 3. Token Scope Limitations
 
-Gitea tokens may have different scope limitations. Ensure your Gitea instance allows:
+Forgejo tokens may have different scope limitations. Ensure your Forgejo instance allows:
 
 - Repository write access
 - Issue/PR comment creation
@@ -214,7 +214,7 @@ Gitea tokens may have different scope limitations. Ensure your Gitea instance al
 #### 4. GraphQL Not Supported
 
 **Error**: GraphQL queries failing
-**Solution**: The action automatically detects Gitea and uses REST API instead of GraphQL. No manual configuration needed.
+**Solution**: The action automatically detects Forgejo and uses REST API instead of GraphQL. No manual configuration needed.
 
 ## Migration Checklist
 
@@ -222,8 +222,8 @@ Gitea tokens may have different scope limitations. Ensure your Gitea instance al
 - [ ] Add `github_token` input to action configuration
 - [ ] Remove `id-token: write` permission if not used elsewhere
 - [ ] Test with GitHub Actions
-- [ ] Test with Gitea Actions (if applicable)
-- [ ] Update any custom triggers for Gitea compatibility
+- [ ] Test with Forgejo Actions (if applicable)
+- [ ] Update any custom triggers for Forgejo compatibility
 - [ ] Verify token permissions in target environment
 
 ## Example Workflows
@@ -231,4 +231,4 @@ Gitea tokens may have different scope limitations. Ensure your Gitea instance al
 See the `examples/` directory for complete workflow examples:
 
 - `claude.yml` - Updated GitHub Actions workflow
-- `gitea-claude.yml` - Gitea-compatible workflow
+- `forgejo-claude.yml` - Forgejo-compatible workflow

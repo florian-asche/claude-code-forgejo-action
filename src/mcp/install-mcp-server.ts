@@ -36,11 +36,11 @@ export async function prepareMcpConfig({
   try {
     const mcpConfig = {
       mcpServers: {
-        gitea: {
+        forgejo: {
           command: "bun",
           args: [
             "run",
-            `${process.env.GITHUB_ACTION_PATH}/src/mcp/gitea-mcp-server.ts`,
+            `${process.env.GITHUB_ACTION_PATH}/src/mcp/forgejo-mcp-server.ts`,
           ],
           env: {
             GITHUB_TOKEN: githubToken,
@@ -48,8 +48,8 @@ export async function prepareMcpConfig({
             REPO_NAME: repo,
             BRANCH_NAME: branch,
             REPO_DIR: process.env.GITHUB_WORKSPACE || process.cwd(),
-            GITEA_API_URL:
-              process.env.GITEA_API_URL || "https://api.github.com",
+            FORGEJO_API_URL:
+              process.env.FORGEJO_API_URL || "https://api.github.com",
           },
         },
         local_git_ops: {
@@ -64,8 +64,8 @@ export async function prepareMcpConfig({
             REPO_NAME: repo,
             BRANCH_NAME: branch,
             REPO_DIR: process.env.GITHUB_WORKSPACE || process.cwd(),
-            GITEA_API_URL:
-              process.env.GITEA_API_URL || "https://api.github.com",
+            FORGEJO_API_URL:
+              process.env.FORGEJO_API_URL || "https://api.github.com",
           },
         },
       },
