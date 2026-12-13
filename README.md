@@ -265,6 +265,47 @@ The `override_prompt` feature supports these variables:
 
 This action is built specifically for Gitea environments with local git operations support.
 
+## Architecture and Flow
+
+This repository does **not** build an image or publish releases. It is a [composite action](https://docs.github.com/en/actions/sharing-automations/creating-actions/creating-a-composite-action): the runner checks out this repo at the referenced ref and executes the steps in `action.yml`. Pin it to a commit SHA.
+
+```mermaid
+flowchart TD
+    A[Event: comment, issue, PR] --> B[Install Bun + dependencies<br/>bun install --ignore-scripts --frozen-lockfile]
+    B --> C[prepare.ts]
+    C --> C1{Trigger phrase,<br/>assignee, label or<br/>direct_prompt?}
+    C1 -- no --> Z[Stop, nothing else runs]
+    C1 -- yes --> C2[Check actor and permissions<br/>via Forgejo/Gitea API]
+    C2 --> C3[Create tracking comment,<br/>configure git auth, build prompt]
+    C3 --> D[Install Claude Code<br/>fixed version, or custom executable]
+    D --> E[claude-code-base-action<br/>pinned by SHA]
+    E --> F[Claude Code runs the prompt<br/>with MCP tools]
+    F --> F1[Local git: branch, commit, push]
+    F --> F2[Comments and PR via API]
+    F --> F3[Optional: CI run info]
+    F1 --> G[update-comment-link.ts<br/>final comment with result and links]
+    F2 --> G
+    F3 --> G
+    G --> H[Job summary with execution report]
+```
+
+### Steps in detail
+1. **Install Bun and dependencies** (`oven-sh/setup-bun`, pinned by SHA). Install scripts are disabled.
+2. **`prepare.ts`**: reads the event payload, decides whether the run is triggered, validates the actor and permissions, creates the tracking comment, sets up git credentials and writes the prompt file. Without a trigger, the remaining steps are skipped.
+3. **Install Claude Code**: official installer with a fixed version, or `path_to_claude_code_executable`.
+4. **Run Claude Code** through `anthropics/claude-code-base-action` (pinned by SHA). Authentication via `claude_code_oauth_token` (subscription) or `anthropic_api_key`.
+5. **MCP servers** give Claude its tools: local git operations (`src/mcp/local-git-ops-server.ts`), Gitea/Forgejo API access for comments and PRs (`gitea-mcp-server.ts`), and optionally CI run information.
+6. **Update comment**: `update-comment-link.ts` writes the result, branch and job links into the tracking comment, then the execution report goes into the job summary.
+
+### What the action can reach
+- The Forgejo/Gitea server (`GITEA_API_URL`, token in the checkout remote URL) and the model provider.
+- Secrets passed as inputs (Forgejo token, OAuth token/API key) are visible to the Claude process. Prompt injection from PR/issue text is therefore the main risk: keep `allowed_tools` minimal and trigger only for trusted authors.
+
+### About the Squid proxy (`scripts/setup-network-restrictions.sh`)
+The script starts a [Squid](http://www.squid-cache.org/) proxy in a Docker container on `127.0.0.1:3128` that only allows the domains listed in `experimental_allowed_domains`, and sets `http_proxy`/`https_proxy` for later steps. The goal is an egress allow-list: even if Claude is tricked by a prompt injection, it could not send data to arbitrary hosts.
+
+**Status in this fork:** the script and the README section "Network Restrictions" come from the upstream project, but `action.yml` does not define the input `experimental_allowed_domains` and never calls the script. The feature is **not active**. To use it, a step that runs the script before Claude Code would have to be added, with a pinned Squid image (the script uses `ubuntu/squid:latest`), and Docker plus `sudo` on the runner. Alternative on Forgejo: restrict egress at the runner or firewall level.
+
 ## Capabilities and Limitations
 
 ### What Claude Can Do
@@ -441,6 +482,8 @@ For enhanced security, you can restrict Claude's network access to specific doma
 - Enterprise environments with strict security policies
 - Preventing access to external services
 - Limiting Claude to only your internal APIs and services
+
+> **Note:** not active in this fork, see "About the Squid proxy" above.
 
 When `experimental_allowed_domains` is set, Claude can only access the domains you explicitly list. You'll need to include the appropriate provider domains based on your authentication method.
 
