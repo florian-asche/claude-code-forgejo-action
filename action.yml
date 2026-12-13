@@ -145,9 +145,11 @@ runs:
 
     - name: Install Dependencies
       shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
       run: |
-        cd ${{ github.action_path }}
-        bun install
+        cd "$ACTION_PATH"
+        bun install --ignore-scripts --frozen-lockfile
 
     - name: Prepare action
       id: prepare
@@ -176,16 +178,17 @@ runs:
     - name: Install Claude
       if: steps.prepare.outputs.contains_trigger == 'true'
       shell: bash
+      env:
+        CUSTOM_CLAUDE: ${{ inputs.path_to_claude_code_executable }}
       run: |
         # Install Claude Code if no custom executable is provided
-        if [ -z "${{ inputs.path_to_claude_code_executable }}" ]; then
+        if [ -z "$CUSTOM_CLAUDE" ]; then
           echo "Installing Claude Code..."
           curl -fsSL https://claude.ai/install.sh | bash -s 1.0.117
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
         else
-          echo "Using custom Claude Code executable: ${{ inputs.path_to_claude_code_executable }}"
-          # Add the directory containing the custom executable to PATH
-          CLAUDE_DIR=$(dirname "${{ inputs.path_to_claude_code_executable }}")
+          echo "Using custom Claude Code executable: $CUSTOM_CLAUDE"
+          CLAUDE_DIR=$(dirname "$CUSTOM_CLAUDE")
           echo "$CLAUDE_DIR" >> "$GITHUB_PATH"
         fi
     # TODO pass claude_code_executable as input and use it here
@@ -193,7 +196,7 @@ runs:
     - name: Run Claude Code
       id: claude-code
       if: steps.prepare.outputs.contains_trigger == 'true'
-      uses: anthropics/claude-code-base-action@v0.0.63
+      uses: anthropics/claude-code-base-action@e8132bc5e637a42c27763fc757faa37e1ee43b34 # v0.0.63 (SHA gepinnt)
       with:
         prompt_file: /tmp/claude-prompts/claude-prompt.txt
         allowed_tools: ${{ env.ALLOWED_TOOLS }}
@@ -283,11 +286,13 @@ runs:
     - name: Display Claude Code Report
       if: steps.prepare.outputs.contains_trigger == 'true' && steps.claude-code.outputs.execution_file != ''
       shell: bash
+      env:
+        EXEC_FILE: ${{ steps.claude-code.outputs.execution_file }}
       run: |
-        if [ -f "${{ steps.claude-code.outputs.execution_file }}" ]; then
+        if [ -f "$EXEC_FILE" ]; then
           echo "## Claude Code Report" >> $GITHUB_STEP_SUMMARY
           echo '```json' >> $GITHUB_STEP_SUMMARY
-          cat "${{ steps.claude-code.outputs.execution_file }}" >> $GITHUB_STEP_SUMMARY
+          cat "$EXEC_FILE" >> $GITHUB_STEP_SUMMARY
           echo '```' >> $GITHUB_STEP_SUMMARY
         else
           echo "⚠️ Claude Code execution completed but no report file was generated" >> $GITHUB_STEP_SUMMARY
