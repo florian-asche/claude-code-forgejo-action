@@ -3,7 +3,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
-import { execSync } from "child_process";
+import { execFileSync } from "child_process";
 
 // Get repository information from environment variables
 const REPO_OWNER = process.env.REPO_OWNER;
@@ -35,12 +35,15 @@ const server = new McpServer({
   version: "0.0.1",
 });
 
-// Helper function to run git commands
-function runGitCommand(command: string): string {
+// Helper function to run git commands.
+// SECURITY: arguments are passed as an array to execFileSync (no shell), so
+// model-controlled values (branch names, commit messages, file paths) can never
+// be interpreted as shell syntax. "--" separates options from paths/refs.
+function runGitCommand(args: string[]): string {
   try {
-    console.log(`[LOCAL-GIT-MCP] Running git command: ${command}`);
+    console.log(`[LOCAL-GIT-MCP] Running: git ${args.join(" ")}`);
     console.log(`[LOCAL-GIT-MCP] Working directory: ${REPO_DIR}`);
-    const result = execSync(command, {
+    const result = execFileSync("git", args, {
       cwd: REPO_DIR,
       encoding: "utf8",
       stdio: ["inherit", "pipe", "pipe"],
@@ -48,12 +51,20 @@ function runGitCommand(command: string): string {
     console.log(`[LOCAL-GIT-MCP] Git command result: ${result.trim()}`);
     return result.trim();
   } catch (error: any) {
-    console.error(`[LOCAL-GIT-MCP] Git command failed: ${command}`);
+    console.error(`[LOCAL-GIT-MCP] Git command failed: git ${args.join(" ")}`);
     console.error(`[LOCAL-GIT-MCP] Error: ${error.message}`);
     if (error.stdout) console.error(`[LOCAL-GIT-MCP] Stdout: ${error.stdout}`);
     if (error.stderr) console.error(`[LOCAL-GIT-MCP] Stderr: ${error.stderr}`);
     throw error;
   }
+}
+
+// Reject ref names that could be parsed as options or are otherwise unsafe.
+function assertSafeRef(name: string): string {
+  if (!name || name.startsWith("-") || /[\s~^:?*\[\\]|\.\.|@\{/.test(name)) {
+    throw new Error(`Unsafe branch/ref name: ${name}`);
+  }
+  return name;
 }
 
 // Helper function to ensure git user is configured
@@ -63,24 +74,24 @@ function ensureGitUserConfigured(): void {
 
   try {
     // Check if user.email is already configured
-    runGitCommand("git config user.email");
+    runGitCommand(["config", "user.email"]);
     console.log(`[LOCAL-GIT-MCP] Git user.email already configured`);
   } catch (error) {
     console.log(
       `[LOCAL-GIT-MCP] Git user.email not configured, setting to: ${gitEmail}`,
     );
-    runGitCommand(`git config user.email "${gitEmail}"`);
+    runGitCommand(["config", "user.email", gitEmail]);
   }
 
   try {
     // Check if user.name is already configured
-    runGitCommand("git config user.name");
+    runGitCommand(["config", "user.name"]);
     console.log(`[LOCAL-GIT-MCP] Git user.name already configured`);
   } catch (error) {
     console.log(
       `[LOCAL-GIT-MCP] Git user.name not configured, setting to: ${gitName}`,
     );
-    runGitCommand(`git config user.name "${gitName}"`);
+    runGitCommand(["config", "user.name", gitName]);
   }
 }
 
@@ -97,11 +108,11 @@ server.tool(
   async ({ branch_name, base_branch }) => {
     try {
       // Ensure we're on the base branch and it's up to date
-      runGitCommand(`git checkout ${base_branch}`);
-      runGitCommand(`git pull origin ${base_branch}`);
+      runGitCommand(["checkout", assertSafeRef(base_branch)]);
+      runGitCommand(["pull", "origin", assertSafeRef(base_branch)]);
 
       // Create and checkout the new branch
-      runGitCommand(`git checkout -b ${branch_name}`);
+      runGitCommand(["checkout", "-b", assertSafeRef(branch_name)]);
 
       return {
         content: [
@@ -152,7 +163,7 @@ server.tool(
       // Check if branch exists locally
       let branchExists = false;
       try {
-        runGitCommand(`git rev-parse --verify ${branch_name}`);
+        runGitCommand(["rev-parse", "--verify", assertSafeRef(branch_name)]);
         branchExists = true;
       } catch (error) {
         console.log(
@@ -166,7 +177,7 @@ server.tool(
           console.log(
             `[LOCAL-GIT-MCP] Attempting to fetch ${branch_name} from remote`,
           );
-          runGitCommand(`git fetch origin ${branch_name}:${branch_name}`);
+          runGitCommand(["fetch", "origin", `${assertSafeRef(branch_name)}:${branch_name}`]);
           branchExists = true;
         } catch (error) {
           console.log(
@@ -178,7 +189,7 @@ server.tool(
       // If branch still doesn't exist and create_if_missing is true, create it
       if (!branchExists && create_if_missing) {
         console.log(`[LOCAL-GIT-MCP] Creating new branch ${branch_name}`);
-        runGitCommand(`git checkout -b ${branch_name}`);
+        runGitCommand(["checkout", "-b", assertSafeRef(branch_name)]);
         return {
           content: [
             {
@@ -197,7 +208,7 @@ server.tool(
       }
 
       // Checkout the existing branch
-      runGitCommand(`git checkout ${branch_name}`);
+      runGitCommand(["checkout", assertSafeRef(branch_name)]);
 
       return {
         content: [
@@ -249,12 +260,12 @@ server.tool(
       for (const file of files) {
         const filePath = file.startsWith("/") ? file.slice(1) : file;
         console.log(`[LOCAL-GIT-MCP] Adding file: ${filePath}`);
-        runGitCommand(`git add "${filePath}"`);
+        runGitCommand(["add", "--", filePath]);
       }
 
       // Commit the changes
       console.log(`[LOCAL-GIT-MCP] Committing with message: ${message}`);
-      runGitCommand(`git commit -m "${message}"`);
+      runGitCommand(["commit", "-m", message]);
 
       console.log(
         `[LOCAL-GIT-MCP] Successfully committed ${files.length} files`,
@@ -295,14 +306,14 @@ server.tool(
   async ({ force = false }) => {
     try {
       // Get current branch name
-      const currentBranch = runGitCommand("git rev-parse --abbrev-ref HEAD");
+      const currentBranch = runGitCommand(["rev-parse", "--abbrev-ref", "HEAD"]);
 
       // Push the branch
-      const pushCommand = force
-        ? `git push -f origin ${currentBranch}`
-        : `git push origin ${currentBranch}`;
-
-      runGitCommand(pushCommand);
+      runGitCommand(
+        force
+          ? ["push", "-f", "origin", assertSafeRef(currentBranch)]
+          : ["push", "origin", assertSafeRef(currentBranch)],
+      );
 
       return {
         content: [
@@ -352,7 +363,7 @@ server.tool(
 
       // Get current branch if head_branch not specified
       const currentBranch =
-        head_branch || runGitCommand("git rev-parse --abbrev-ref HEAD");
+        head_branch || runGitCommand(["rev-parse", "--abbrev-ref", "HEAD"]);
 
       // Create PR using Gitea API
       const response = await fetch(
@@ -421,11 +432,11 @@ server.tool(
       // Remove the specified files
       for (const file of files) {
         const filePath = file.startsWith("/") ? file.slice(1) : file;
-        runGitCommand(`git rm "${filePath}"`);
+        runGitCommand(["rm", "--", filePath]);
       }
 
       // Commit the deletions
-      runGitCommand(`git commit -m "${message}"`);
+      runGitCommand(["commit", "-m", message]);
 
       return {
         content: [
@@ -456,8 +467,8 @@ server.tool(
 server.tool("git_status", "Get the current git status", {}, async () => {
   console.log(`[LOCAL-GIT-MCP] git_status called`);
   try {
-    const status = runGitCommand("git status --porcelain");
-    const currentBranch = runGitCommand("git rev-parse --abbrev-ref HEAD");
+    const status = runGitCommand(["status", "--porcelain"]);
+    const currentBranch = runGitCommand(["rev-parse", "--abbrev-ref", "HEAD"]);
 
     console.log(`[LOCAL-GIT-MCP] Current branch: ${currentBranch}`);
     console.log(
