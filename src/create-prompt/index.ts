@@ -849,10 +849,16 @@ export async function createPrompt(
       context.inputs.useCommitSigning,
     );
 
-    // Log the final prompt to console
-    console.log("===== FINAL PROMPT =====");
-    console.log(promptContent);
-    console.log("=======================");
+    // Log the final prompt only on request (it contains the PR/issue text and file lists)
+    if (process.env.SHOW_FULL_OUTPUT === "true") {
+      console.log("===== FINAL PROMPT =====");
+      console.log(promptContent);
+      console.log("=======================");
+    } else {
+      console.log(
+        `Prompt created (${promptContent.length} characters, set show_full_output: "true" to print it)`,
+      );
+    }
 
     // Write the prompt file
     await writeFile(
